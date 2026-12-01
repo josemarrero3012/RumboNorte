@@ -2,7 +2,7 @@
 
 Web de **Rumbo Norte**, el servicio de reclutamiento independiente de Iván Guerra Arroyo. Selecciona en España candidatos para agencias de trabajo temporal certificadas de Países Bajos, Bélgica y Alemania, y les explica antes de irse las condiciones reales. Para el candidato es gratis.
 
-**[Ver la demo](https://josemarrero3012.github.io/RumboNorte/)** · Web oficial: [proyectoholanda.com](https://proyectoholanda.com)
+**[Ver la demo](https://josemarrero3012.github.io/RumboNorte/)** · Web oficial: [[proyectoholanda.com](https://proyectoholanda.com)](https://rumbonorte.eu/)
 
 > La demo de GitHub Pages es la misma web que se sube a Hostinger, pero no se indexa y el formulario no envía, porque Pages no ejecuta PHP. Si falla el envío, la web ofrece seguir por WhatsApp. Antes de publicarla como definitiva quedan pendientes los puntos de [Pendientes](#pendientes).
 
