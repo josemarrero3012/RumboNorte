@@ -17,8 +17,6 @@ window.RumboNorteTextos = {
   cerrarMenu: 'Cerrar menú',
   idioma: 'Idioma',
   o: 'o',
-  heroLead: 'Tu trabajo en',
-  heroRing: 'Rumbo Norte, trabajo en Europa',
   abrir: 'Abrir',
   cerrar: 'Cerrar',
   leerMas: 'Leer más',
@@ -30,7 +28,6 @@ window.RumboNorteTextos = {
   imagenIlustrativa: 'Imagen ilustrativa',
   indice: 'Índice',
   fotoIvan: 'Iván Guerra Arroyo, reclutador de Rumbo Norte',
-  whatsappOrb: 'Escribir a Iván por WhatsApp',
   form: {
     parts: ['Datos de contacto', 'Requisitos', 'Destino e idiomas', 'Tu perfil', 'Consentimiento'],
     nombre: 'Nombre y apellidos',
@@ -70,8 +67,9 @@ window.RumboNorteTextos = {
     },
     // Si el servidor no contesta a tiempo puede que la candidatura sí haya llegado: no se dice que ha fallado.
     tardanza: 'El envío está tardando más de lo normal y no sé si ha llegado. Antes de volver a enviarla, [escríbeme por WhatsApp](wa:) y lo comprobamos.',
-    progreso: '{n} de {total} bloques obligatorios completos',
-    listo: 'Todo listo: ya puedes enviarla.'
+    progreso: 'Paso {n} de {total}',
+    siguiente: 'Continuar',
+    atras: 'Volver'
   },
   asistente: {
     abrir: 'Abrir el asistente: pregúntame',

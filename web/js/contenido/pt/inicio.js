@@ -2,13 +2,16 @@
 window.RumboNorteContenido = window.RumboNorteContenido || {};
 window.RumboNorteContenido.inicio = {
   hero: {
-    countries: ['Países Baixos'],
-    also: 'Também há vagas na Bélgica e na Alemanha.',
-    subtitle: 'Antes de fazeres a mala, explico-te com valores indicativos quanto se costuma ganhar, quanto custa o quarto e quanto te pode ficar limpo. Se passares a entrevista, atribuo-te vagas de agências certificadas.',
-    note: 'Sem rodeios, de tu para tu e sem custos para ti.',
+    title: ['O teu trabalho nos Países Baixos,', 'com as contas claras.'],
+    subtitle: 'Antes de fazeres a mala, explico-te quanto se ganha, quanto custa o quarto e quanto te pode ficar limpo.',
     primaryCta: { label: 'Enviar a minha candidatura', href: '#candidatura' },
-    secondaryCta: { label: 'Como funciona', href: '#proceso' },
-    ring: 'De Espanha para o norte da Europa',
+    secondaryCta: { label: 'Calcular quanto me fica', href: '#cuentas' },
+    // El viaje de la portada. Las cifras las calcula la web: {bruto}, {resta}, {limpio} y {mes}.
+    viaje: [
+      { title: 'Partes com {bruto} brutos', text: 'É uma semana de 40 horas com o salário mínimo neerlandês de 2027.' },
+      { title: 'Pelo caminho ficam {resta}', text: 'Impostos, quarto, seguro de saúde e transporte. O que quase nenhum anúncio conta.' },
+      { title: 'Aterras com {limpio} limpos', text: 'Cerca de {mes} por mês, com o quarto já pago. É um valor indicativo: faz a conta com os teus dados.' }
+    ],
     promises: [
       'Sempre gratuito para o candidato',
       'Agências de trabalho temporário certificadas',
@@ -17,17 +20,10 @@ window.RumboNorteContenido.inicio = {
     ],
     person: { name: 'Sou o Iván', role: 'O teu recrutador na Rumbo Norte' },
     photoSrc: 'assets/fotos/ivan-retrato.webp',
-    map: {
-      src: 'assets/mapa/europa.svg',
-      width: 1000,
-      height: 1073,
-      origin: [177, 843],
-      places: [
-        { name: 'Países Baixos', id: 'nl', pin: [458, 443] },
-        { name: 'Alemanha', id: 'de', pin: [561, 490] },
-        { name: 'Bélgica', id: 'be', pin: [432, 502] }
-      ]
-    },
+    // Imagen fija del vuelo mientras carga la escena; la saca herramientas/portada.mjs.
+    posterSrc: 'assets/mapa/vuelo.webp',
+    posterTallSrc: 'assets/mapa/vuelo-movil.webp',
+    logosLabel: 'Empresas',
     logos: [
       { name: 'OTTO Workforce', src: 'assets/empresas/otto-workforce.webp', width: 120, height: 44 },
       { name: 'Covebo', src: 'assets/empresas/covebo.webp', width: 168, height: 30 },
@@ -37,10 +33,36 @@ window.RumboNorteContenido.inicio = {
       { name: 'Tempo-Team', src: 'assets/empresas/tempo-team.webp', width: 170, height: 30 }
     ]
   },
+  cuentas: {
+    id: 'cuentas',
+    title: ['Quanto te fica', 'de uma semana de trabalho.'],
+    text: 'Mexe nos valores e vê quem fica com cada hora. É uma estimativa para os Países Baixos, a partir do exemplo do [guia](guia.html#nomina).',
+    labels: {
+      resultado: 'limpos por mês, com o quarto pago',
+      horas: 'Horas por semana',
+      horasValor: '{horas} h',
+      salario: 'Salário bruto por hora',
+      habitacionSemana: 'Quarto, por semana',
+      transporte: 'A agência desconta-me o transporte',
+      tope: 'Por lei, com estas horas não te podem descontar mais de {tope} por semana pelo quarto.',
+      topeSuperado: 'Atenção: com estas horas e o salário mínimo, o limite legal pelo quarto é de {tope} por semana. Se te descontarem mais, reclama.',
+      semana: '{mias} das tuas {horas} horas são para ti',
+      dias: ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'],
+      bruto: 'Salário bruto da semana',
+      retenciones: 'Impostos e pensão',
+      habitacion: 'Quarto',
+      gastos: 'Seguro de saúde e transporte',
+      gastosSin: 'Seguro de saúde',
+      limpio: 'Entra na tua conta',
+      reservas: 'À parte vais acumulando cerca de **{reservas} brutos por semana** em férias e subsídio de férias. São teus e recebem-se mais tarde.',
+      enviar: 'Falar destas contas com o Iván',
+      mensaje: 'Olá Iván. Fiz a conta no teu site: {horas} horas por semana, {salario} à hora e {habitacion} de quarto. Dá-me cerca de {mes} por mês. Parece-te realista para mim?',
+      nota: 'Valor indicativo, não é uma promessa. A retenção depende da tua situação, e o salário, o alojamento e os descontos são fixados pela agência que te contratar. Não inclui subsídios de turno nem horas extra.'
+    }
+  },
   facts: {
     id: 'presentacion',
     eyebrow: 'Uma pessoa, as coisas claras',
-    arrowSrc: 'assets/logos/rumbo-norte-arrow.webp',
     title: [
       'Antes de',
       'fazeres a mala,',
@@ -332,7 +354,15 @@ window.RumboNorteContenido.inicio = {
         'Nacionalidade ou passaporte da União Europeia.',
         'Inglês de nível B1 de conversação, no mínimo.'
       ],
-      text: 'São indispensáveis e não têm exceções. Se não cumprires algum dos três, não te posso apresentar a nenhuma das minhas vagas.'
+      text: 'São indispensáveis e não têm exceções. Se não cumprires algum dos três, não te posso apresentar a nenhuma das minhas vagas.',
+      preguntas: [
+        { id: 'edad', options: ['Sim', 'Não'], no: 1 },
+        { id: 'pasaporte', options: ['Sim', 'Não'], no: 1 },
+        { id: 'ingles', options: ['Menos de B1', 'B1', 'B2 ou superior'], no: 0 }
+      ],
+      si: 'Cumpres os três. Podemos falar.',
+      no: 'Sem este requisito não te posso apresentar a nenhuma das minhas vagas. Prefiro dizer-to agora do que depois da entrevista.',
+      cta: 'Começar a minha candidatura'
     },
     note: {
       title: 'O que conta a favor em qualquer perfil',

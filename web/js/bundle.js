@@ -1,4 +1,4 @@
-/* @ds-bundle: {"format":4,"namespace":"RumboNorte","components":[{"name":"Button"},{"name":"Sticker"},{"name":"Header"},{"name":"LogoStrip"},{"name":"Hero"},{"name":"TopicCards"},{"name":"KeyFacts"},{"name":"Countries"},{"name":"Services"},{"name":"Profiles"},{"name":"Process"},{"name":"Faq"},{"name":"MoneyFlow"},{"name":"GuideCallout"},{"name":"Application"},{"name":"Footer"},{"name":"WhatsAppOrb"},{"name":"PageHero"},{"name":"Article"},{"name":"Reading"},{"name":"Goals"},{"name":"Story"},{"name":"Limits"},{"name":"Cta"},{"name":"LegalPage"}]} */
+/* Componentes de la web. Cada página los monta en js/app.js con los textos de js/contenido/. */
 (function () {
   var React = window.React;
   var h = React.createElement;
@@ -54,7 +54,6 @@
   function Head(props) {
     return h('div', { className: 'rn-head' },
       h('div', null,
-        props.eyebrow ? h('p', { className: 'rn-eyebrow' }, props.eyebrow) : null,
         h('h2', { className: 'rn-title' }, h(Lines, { lines: props.title }))),
       props.text ? h('p', { className: 'rn-lead' }, rich(props.text)) : null);
   }
@@ -73,44 +72,6 @@
     var icon = props.icon ? h('svg', { className: 'rn-btn-icon', viewBox: '0 0 24 24', 'aria-hidden': 'true' }, h('path', { d: ICONS[props.icon] })) : null;
     if (props.href) Object.assign(rest, linkProps(props.href));
     return h(props.href ? 'a' : 'button', rest, icon, props.children);
-  }
-
-  // Sello redondo: la frase rodea todo el anillo y la flecha del logo marca dónde empieza.
-  // El espaciado se calcula con la tipografía ya cargada, igual en todos los navegadores.
-  var RING_R = 78, RING_GAP = 30, RING_C = 2 * Math.PI * RING_R;
-  var RING_ARROW = 'M14.3 90.6L21.2 109.4L14.3 104.4L7.4 109.4Z';
-
-  function Sticker(props) {
-    var id = React.useId().replace(/:/g, '');
-    var text = (props.text || '').replace(/[\s·•]+$/, '');
-    var textRef = React.useRef(null), pathRef = React.useRef(null);
-
-    React.useEffect(function () {
-      var el = textRef.current, tp = pathRef.current;
-      if (!el || !document.fonts) return undefined;
-      var live = true;
-      document.fonts.ready.then(function () {
-        if (!live) return;
-        el.style.letterSpacing = '0px';
-        var spacing = Math.max(0, (RING_C - RING_GAP - el.getComputedTextLength()) / text.length);
-        el.style.letterSpacing = spacing.toFixed(2) + 'px';
-        tp.setAttribute('startOffset', ((RING_GAP + spacing) / 2).toFixed(1));
-      });
-      return function () { live = false; };
-    }, [text]);
-
-    return h('span', { className: cx('rn-sticker', 'rn-sticker-' + (props.tone || 'white'), props.className), 'aria-hidden': 'true' },
-      h('svg', { viewBox: '0 0 200 200' },
-        h('circle', { className: 'rn-sticker-disc', cx: 100, cy: 100, r: 100 }),
-        h('defs', null,
-          h('path', { id: id, d: 'M100 100m-' + RING_R + ' 0a' + RING_R + ' ' + RING_R + ' 0 1 1 ' + 2 * RING_R + ' 0a' + RING_R + ' ' + RING_R + ' 0 1 1-' + 2 * RING_R + ' 0' }),
-          h('clipPath', { id: id + 'c' }, h('circle', { cx: 100, cy: 100, r: 70 }))),
-        h('g', { className: 'rn-sticker-ring' },
-          h('text', { ref: textRef, className: 'rn-sticker-text' },
-            h('textPath', { ref: pathRef, href: '#' + id, startOffset: 17 }, text)),
-          h('path', { className: 'rn-sticker-arrow', d: RING_ARROW })),
-        props.photoSrc ? h('image', { href: props.photoSrc, x: 30, y: 30, width: 140, height: 140, preserveAspectRatio: 'xMidYMid slice', clipPath: 'url(#' + id + 'c)' }) : null,
-        props.src ? h('image', { href: props.src, x: 46, y: 46, width: 108, height: 108, preserveAspectRatio: 'xMidYMid meet' }) : null));
   }
 
   // Enlaces a la misma página en los otros idiomas (lista en config.js); la actual va marcada y no es un enlace.
@@ -149,7 +110,15 @@
       document.addEventListener('keydown', key);
       return function () { document.removeEventListener('keydown', key); };
     }, [open]);
-    return h('header', { className: 'rn-header rn-on-navy' },
+    // Transparente sobre la portada y con fondo en cuanto se baja.
+    var dState = React.useState(false), down = dState[0], setDown = dState[1];
+    React.useEffect(function () {
+      function look() { setDown(window.scrollY > 24); }
+      look();
+      window.addEventListener('scroll', look, { passive: true });
+      return function () { window.removeEventListener('scroll', look); };
+    }, []);
+    return h('header', { className: cx('rn-header rn-on-navy', (down || open) && 'is-down') }, h('div', { className: 'rn-header-inner' },
       h('a', { className: 'rn-skip', href: '#contenido' }, T().saltar),
       h('a', { className: 'rn-header-logo', href: props.homeHref || '#', 'aria-label': T().inicioMarca },
         props.markSrc ? h('img', { className: 'rn-header-mark', src: props.markSrc, alt: '', width: 36, height: 39 }) : null,
@@ -165,150 +134,75 @@
       open ? h('nav', { className: 'rn-header-menu', id: 'rn-menu', 'aria-label': T().navMenu },
         links.map(function (l) { return h('a', { key: l.href, href: l.href, onClick: close }, l.label); }),
         h(Languages, { className: 'rn-menu-langs', onPick: close }),
-        props.cta ? h(Button, { href: props.cta.href, icon: props.cta.icon, onClick: close }, props.cta.label) : null) : null);
+        props.cta ? h(Button, { href: props.cta.href, icon: props.cta.icon, onClick: close }, props.cta.label) : null) : null));
   }
 
-  function LogoStrip(props) {
-    function set(hidden) {
-      return h('ul', { className: 'rn-logostrip-set', 'aria-label': hidden ? null : 'Empresas', 'aria-hidden': hidden ? 'true' : null },
-        props.logos.map(function (l) {
-          return h('li', { key: l.name },
-            h('img', { src: l.src, alt: hidden ? '' : l.name, width: l.width, height: l.height, loading: 'lazy', style: { height: 'calc(' + l.height + 'px * var(--rn-logo-scale, 1))' } }));
-        }));
-    }
-    return h('div', { className: 'rn-logostrip' }, h('div', { className: 'rn-logostrip-track' }, set(false), set(true)));
+  // ---- Cifras
+  // Importe en el formato del idioma: «1.441 €», «1 441 €» o «€1,441». Sin Intl, para que Node y el
+  // navegador escriban exactamente lo mismo.
+  function dinero(n, cents) {
+    var code = (window.RumboNorteIdioma || {}).code;
+    var parts = Math.abs(n).toFixed(cents ? 2 : 0).split('.');
+    var sep = { en: ',', pl: '\u00a0' }[code] || '.';
+    var text = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, sep) + (parts[1] ? (code === 'en' ? '.' : ',') + parts[1] : '');
+    return (n < 0 ? '−' : '') + (code === 'en' ? '€' + text : text + '\u00a0€');
   }
 
-  function listToSentence(items) {
-    if (items.length < 2) return items.join('');
-    return items.slice(0, -1).join(', ') + ' ' + T().o + ' ' + items[items.length - 1];
-  }
-
-  // La franja naranja de la curva se dibuja de izquierda a derecha al cargar (rn-hero-curve-wipe, en CSS).
-  function Curve() {
-    var id = React.useId().replace(/:/g, '');
-    return h('svg', { className: 'rn-hero-curve', viewBox: '0 0 1440 160', preserveAspectRatio: 'none', 'aria-hidden': 'true' },
-      h('defs', null, h('clipPath', { id: id }, h('rect', { className: 'rn-hero-curve-wipe', width: 1440, height: 160 }))),
-      h('path', { className: 'rn-hero-curve-ground', d: 'M0 160V150C380 146 920 112 1440 14V160Z' }),
-      h('path', { className: 'rn-hero-curve-road', d: 'M0 112C400 112 920 84 1440 14C920 112 380 146 0 150Z', clipPath: 'url(#' + id + ')' }));
-  }
-
-  // En el servidor no hay pantalla que pintar: ahí basta useEffect y React no avisa.
-  var useBeforePaint = typeof document === 'undefined' ? React.useEffect : React.useLayoutEffect;
-
-  var PLANE = 'M18 0C18-1.6 16.5-2.4 14-2.4H4L-5-16H-9.5L-4.5-2.4H-12L-15.5-7.5H-18.5L-16.2 0L-18.5 7.5H-15.5L-12 2.4H-4.5L-9.5 16H-5L4 2.4H14C16.5 2.4 18 1.6 18 0Z';
-  var PIN = 'M0 0C-3-7-12-12-12-22A12 12 0 1 1 12-22C12-12 3-7 0 0Z';
-
-  // La ruta es una curva que sale de España y sube hacia el destino, combada hacia el este, sobre Francia.
-  // Sin animación, el avión se queda a mitad de camino; js/heroe.js lo hace volar con GSAP.
-  function flightPath(o, p) {
-    var c = [(o[0] + p[0]) / 2 - (p[1] - o[1]) * .22, (o[1] + p[1]) / 2 + (p[0] - o[0]) * .22];
-    var t = .62, u = 1 - t;
-    var e = [u * u * o[0] + 2 * u * t * c[0] + t * t * p[0], u * u * o[1] + 2 * u * t * c[1] + t * t * p[1]];
-    var dx = 2 * u * (c[0] - o[0]) + 2 * t * (p[0] - c[0]), dy = 2 * u * (c[1] - o[1]) + 2 * t * (p[1] - c[1]);
+  // Estimación de una semana en Países Bajos. Parte del ejemplo de la guía (600 € brutos, 15 € de
+  // pensión, 95 € de retención, 32 € de seguro, 22 € de transporte) y lo escala: la pensión es el mismo
+  // 2,5 % del bruto y cada euro por encima o por debajo del ejemplo tributa a cerca del 40 %, que es lo
+  // que suman en ese tramo el tipo del impuesto y la reducción fiscal que se va perdiendo.
+  var MINIMO = 15.29; // €/h brutos desde el 1 de enero de 2027, mayores de 21 años. Se revisa cada enero y julio.
+  function cuentas(c) {
+    var bruto = c.horas * c.salario;
+    var pension = bruto * .025;
+    var impuestos = Math.max(0, 95 + (bruto - pension - 585) * .4);
+    var gastos = 32 + (c.transporte ? 22 : 0);
+    var limpio = bruto - pension - impuestos - c.habitacion - gastos;
     return {
-      d: 'M' + o.join(' ') + 'Q' + c[0].toFixed(1) + ' ' + c[1].toFixed(1) + ' ' + p.join(' '),
-      plane: 'translate(' + e[0].toFixed(1) + ' ' + e[1].toFixed(1) + ') rotate(' + (Math.atan2(dy, dx) * 180 / Math.PI).toFixed(1) + ')'
+      bruto: bruto, retenciones: pension + impuestos, habitacion: c.habitacion, gastos: gastos,
+      limpio: limpio, mes: limpio * 52 / 12,
+      reservas: bruto * (.0833 + .109),
+      tope: MINIMO * c.horas * .25
     };
   }
+  var INICIAL = { horas: 40, salario: MINIMO, habitacion: 110, transporte: true };
 
-  // Mapa de Europa detrás del hero: el país del titular se ilumina y un avión vuela hasta él desde España.
-  function HeroMap(props) {
-    var m = props.map;
-    var place = m.places.filter(function (p) { return p.name === props.country; })[0] || m.places[0];
-    var id = React.useId().replace(/:/g, '');
-    var path = flightPath(m.origin, place.pin);
-
-    function use(ref, className, extra) {
-      return h('use', Object.assign({ key: className + ref, href: m.src + '#' + ref, className: className }, extra));
-    }
-    return h('div', { className: 'rn-hero-map', 'aria-hidden': 'true' },
-      h('svg', { viewBox: '0 0 ' + m.width + ' ' + m.height },
-        h('defs', null,
-          // La tierra se funde con el fondo hacia los bordes; la ruta y el destino quedan enteros encima.
-          h('radialGradient', { id: id + 'f', gradientUnits: 'userSpaceOnUse', cx: m.width * .5, cy: m.height * .52, r: m.width * .7 },
-            h('stop', { offset: .5, stopColor: '#fff' }), h('stop', { offset: 1, stopColor: '#000' })),
-          h('mask', { id: id + 'm', maskUnits: 'userSpaceOnUse', x: 0, y: 0, width: m.width, height: m.height },
-            h('rect', { width: m.width, height: m.height, fill: 'url(#' + id + 'f)' })),
-          // La línea es discontinua: se descubre dibujando este trazo continuo de la máscara.
-          h('mask', { id: id + 'r', maskUnits: 'userSpaceOnUse', x: 0, y: 0, width: m.width, height: m.height },
-            h('path', { className: 'rn-hero-map-reveal', d: path.d, fill: 'none', stroke: '#fff', strokeWidth: 12, strokeLinecap: 'round' })),
-          h('filter', { id: id + 'g', x: '-40%', y: '-40%', width: '180%', height: '180%' },
-            h('feGaussianBlur', { in: 'SourceGraphic', stdDeviation: 9, result: 'a' }),
-            h('feGaussianBlur', { in: 'SourceGraphic', stdDeviation: 3, result: 'b' }),
-            h('feMerge', null, h('feMergeNode', { in: 'a' }), h('feMergeNode', { in: 'b' }), h('feMergeNode', { in: 'SourceGraphic' })))),
-        h('g', { mask: 'url(#' + id + 'm)' },
-          use('tierra', 'rn-hero-map-land'),
-          m.places.map(function (p) { return use(p.id, 'rn-hero-map-dest'); })),
-        m.places.map(function (p) {
-          return use(p.id, cx('rn-hero-map-place', p.id === place.id && 'is-on'), { filter: 'url(#' + id + 'g)' });
-        }),
-        h('path', { className: 'rn-hero-map-route', d: path.d, mask: 'url(#' + id + 'r)' }),
-        h('circle', { className: 'rn-hero-map-origin-ring', cx: m.origin[0], cy: m.origin[1], r: 7 }),
-        h('circle', { className: 'rn-hero-map-origin', cx: m.origin[0], cy: m.origin[1], r: 7 }),
-        h('g', { transform: 'translate(' + place.pin.join(' ') + ')' },
-          h('g', { key: place.id, className: 'rn-hero-map-pin' },
-            h('path', { d: PIN }), h('circle', { cx: 0, cy: -22, r: 4.8 }))),
-        h('g', { className: 'rn-hero-map-plane', transform: path.plane },
-          h('path', { d: PLANE }))));
+  // ---- Portada: el vuelo
+  function Flight(props) {
+    var c = cuentas(INICIAL);
+    var data = { bruto: dinero(c.bruto), resta: dinero(c.bruto - c.limpio), limpio: dinero(c.limpio), mes: dinero(Math.round(c.mes / 10) * 10) };
+    function fill(t) { return t.replace(/\{(\w+)\}/g, function (m, k) { return data[k]; }); }
+    return h('section', { className: 'rn-vuelo rn-on-navy' },
+      h('div', { className: 'rn-vuelo-stage' },
+        h('picture', null,
+          h('source', { media: '(orientation: portrait)', srcSet: props.posterTallSrc }),
+          h('img', { className: 'rn-vuelo-poster', src: props.posterSrc, alt: '', width: 1600, height: 1000, fetchPriority: 'high' })),
+        h('div', { className: 'rn-vuelo-host', 'aria-hidden': 'true' }),
+        h('div', { className: 'rn-vuelo-frame' },
+          h('div', { className: 'rn-vuelo-intro' },
+            h('h1', { className: 'rn-vuelo-title' }, h(Lines, { lines: props.title })),
+            h('p', { className: 'rn-vuelo-sub' }, props.subtitle),
+            h('div', { className: 'rn-vuelo-cta' },
+              h(Button, { href: props.primaryCta.href }, props.primaryCta.label),
+              h(Button, { href: props.secondaryCta.href, variant: 'outline' }, props.secondaryCta.label)),
+            h('p', { className: 'rn-vuelo-person' },
+              h('img', { src: props.photoSrc, alt: '', width: 56, height: 56 }),
+              h('span', null, h('strong', null, props.person.name), ' ', props.person.role))),
+          h('div', { className: 'rn-vuelo-cuenta' },
+            h('p', { className: 'rn-vuelo-cifra', 'aria-hidden': 'true', 'data-bruto': Math.round(c.bruto), 'data-limpio': Math.round(c.limpio) }, data.limpio),
+            h('ol', null, props.viaje.map(function (v) {
+              return h('li', { key: v.title, className: 'rn-vuelo-paso' }, h('strong', null, fill(v.title)), h('span', null, fill(v.text)));
+            }))))));
   }
 
-  function Hero(props) {
-    var countries = props.countries || ['Países Bajos', 'Alemania', 'Bélgica'];
-    var lead = props.lead || T().heroLead;
-    var leadWords = lead.split(' ');
-    var leadEnd = leadWords.pop();
-    var state = React.useState(0);
-    var index = state[0], setIndex = state[1];
-    var paused = React.useRef(false), visible = React.useRef(true), section = React.useRef(null);
-
-    // El país cambia mientras el hero está a la vista; se para con el ratón sobre el titular,
-    // al bajar por la página o con la pestaña en segundo plano.
-    React.useEffect(function () {
-      if (countries.length < 2 || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
-      var seen = 'IntersectionObserver' in window ? new IntersectionObserver(function (e) { visible.current = e[0].isIntersecting; }) : null;
-      if (seen) seen.observe(section.current);
-      var timer = setInterval(function () {
-        if (paused.current || !visible.current || document.hidden) return;
-        setIndex(function (i) { return (i + 1) % countries.length; });
-      }, 3200);
-      return function () { clearInterval(timer); if (seen) seen.disconnect(); };
-    }, [countries.length]);
-
-    // Avisa del cambio antes de pintar, para que js/heroe.js prepare el vuelo y las letras sin parpadeo.
-    var first = React.useRef(true);
-    useBeforePaint(function () {
-      if (first.current) { first.current = false; return; }
-      window.dispatchEvent(new CustomEvent('rn-hero-pais', { detail: { index: index } }));
-    }, [index]);
-
-    function pause() { paused.current = true; }
-    function resume() { paused.current = false; }
-
-    return h('section', { ref: section, className: 'rn-hero' },
-      h('div', { className: 'rn-hero-field rn-on-navy' },
-        props.header || null,
-        props.map ? h(HeroMap, { map: props.map, country: countries[index] }) : null,
-        h('div', { className: 'rn-hero-body' },
-          h('h1', { className: 'rn-hero-title', 'aria-label': lead + ' ' + listToSentence(countries), onMouseEnter: pause, onMouseLeave: resume },
-            h('span', { className: 'rn-hero-line', 'aria-hidden': 'true' },
-              leadWords.join(' '), ' ', h('span', { className: 'rn-hero-lead-end' }, leadEnd)),
-            h('span', { className: 'rn-hero-line rn-hero-word', 'aria-hidden': 'true', style: { '--rn-letters': countries[index].length } },
-              h('span', { className: 'rn-hero-lead-end-next' }, leadEnd + ' '),
-              h('span', { key: index, className: 'rn-hero-country' }, countries[index]))),
-          props.also ? h('p', { className: 'rn-hero-also' }, props.also) : null,
-          props.photoSrc ? h(Sticker, { className: 'rn-hero-sticker-a', text: props.ring || T().heroRing, photoSrc: props.photoSrc }) : null,
-          props.person ? h('p', { className: 'rn-hero-person' },
-            h('strong', null, props.person.name), h('span', null, props.person.role)) : null,
-          props.subtitle ? h('p', { className: 'rn-hero-sub' }, props.subtitle) : null,
-          h('div', { className: 'rn-hero-cta' },
-            props.primaryCta ? h(Button, { href: props.primaryCta.href }, props.primaryCta.label) : null,
-            props.secondaryCta ? h(Button, { href: props.secondaryCta.href, variant: 'outline' }, props.secondaryCta.label) : null),
-          props.note ? h('p', { className: 'rn-hero-note' }, props.note) : null),
-        h(Curve)),
-      props.promises ? h('ul', { className: 'rn-hero-promises' },
-        props.promises.map(function (p) { return h('li', { key: p }, p); })) : null,
-      props.logos ? h(LogoStrip, { logos: props.logos }) : null);
+  // Lo que se garantiza y las agencias, justo después de aterrizar.
+  function Assurance(props) {
+    return h('section', { className: 'rn-section rn-garantias' }, h('div', { className: 'rn-section-inner' },
+      h('ul', { className: 'rn-garantias-list' }, props.promises.map(function (p) { return h('li', { key: p }, p); })),
+      h('ul', { className: 'rn-garantias-logos', 'aria-label': props.logosLabel }, props.logos.map(function (l) {
+        return h('li', { key: l.name }, h('img', { src: l.src, alt: l.name, width: l.width, height: l.height, loading: 'lazy' }));
+      }))));
   }
 
   // Nota corta bajo una cifra: siempre igual (asterisco y gris pequeño) para que se reconozca en toda la web.
@@ -316,46 +210,140 @@
     return h('p', { className: 'rn-figure-note' }, h('span', { 'aria-hidden': 'true' }, '* '), rich(props.text));
   }
 
-  function TopicCard(props) {
-    var it = props.item;
-    var state = React.useState(false);
-    var open = state[0], setOpen = state[1];
-    return h('li', { className: cx('rn-card', open && 'is-open') },
-      h('div', { className: 'rn-card-head' },
-        h('p', { className: 'rn-card-eyebrow' }, it.eyebrow),
-        h('h3', { className: 'rn-card-title' }, it.title)),
-      h('button', { className: 'rn-card-toggle', type: 'button', 'aria-expanded': open, 'aria-label': (open ? T().cerrar : T().abrir) + ' ' + it.eyebrow, onClick: function () { setOpen(!open); } }),
-      h('div', { className: 'rn-card-stage' },
-        h('div', { className: 'rn-card-art' }, h('img', { src: it.src, alt: '', width: it.width, height: it.height, loading: 'lazy' })),
-        h('div', { className: 'rn-card-more' },
-          it.figure ? h('p', { className: 'rn-card-figure' }, it.figure) : null,
-          it.unit ? h('p', { className: 'rn-card-unit' }, it.unit) : null,
-          it.figureNote ? h(FigureNote, { text: it.figureNote }) : null,
-          h('p', { className: 'rn-card-text' }, it.text),
-          h('a', { className: 'rn-card-link', href: it.href || '#', 'aria-label': it.linkHint || null },
-            h('span', { className: 'rn-card-link-text' }, it.linkLabel || T().leerMas),
-            h('svg', { viewBox: '0 0 16 16', 'aria-hidden': 'true' }, h('path', { d: 'M5 2l6 6-6 6' }))))));
+  // ---- Calculadora: la semana dibujada hora a hora, con quién se queda cada una
+  function Range(props) {
+    var id = 'c-' + props.name;
+    var fill = (props.value - props.min) / (props.max - props.min) * 100;
+    return h('div', { className: 'rn-range' },
+      h('label', { htmlFor: id }, props.label),
+      h('output', { htmlFor: id }, props.text),
+      h('input', {
+        id: id, type: 'range', min: props.min, max: props.max, step: props.step, value: props.value,
+        'aria-valuetext': props.text, style: { '--rn-fill': fill.toFixed(1) + '%' },
+        onChange: function (e) { props.onChange(+e.target.value); }
+      }));
   }
 
-  function TopicCards(props) {
-    return h('section', { className: 'rn-topics', id: props.id }, h('div', { className: 'rn-topics-inner' },
-      h('ul', { className: 'rn-topics-list' },
-        (props.items || []).map(function (it) { return h(TopicCard, { key: it.eyebrow, item: it }); }))));
+  function Week(props) {
+    var c = props.cuentas, hours = props.horas;
+    var marks = [], sum = 0;
+    [['retenciones', c.retenciones], ['habitacion', c.habitacion], ['gastos', c.gastos], ['limpio', c.limpio]].forEach(function (p) {
+      sum += Math.max(0, p[1]) / c.bruto * hours;
+      marks.push([p[0], sum]);
+    });
+    // Cada casilla es una hora; si la comparten dos conceptos, se parte donde toca.
+    function paint(i) {
+      var stops = [], from = i;
+      marks.forEach(function (m, k) {
+        var to = Math.min(i + 1, k === marks.length - 1 ? i + 1 : m[1]);
+        if (to <= from) return;
+        stops.push('var(--rn-c-' + m[0] + ') ' + ((from - i) * 100).toFixed(1) + '% ' + ((to - i) * 100).toFixed(1) + '%');
+        from = to;
+      });
+      return 'linear-gradient(to bottom, ' + stops.join(', ') + ')';
+    }
+    var days = [];
+    for (var d = 0; d < Math.ceil(hours / 8); d++) {
+      var cells = [];
+      for (var k = d * 8; k < Math.min(hours, d * 8 + 8); k++) cells.push(h('i', { key: k, style: { background: paint(k) } }));
+      days.push(h('div', { key: d, className: 'rn-week-day' }, h('span', null, props.dias[d]), cells));
+    }
+    return h('div', { className: 'rn-week', 'aria-hidden': 'true', style: { '--rn-n': Math.max(5, days.length) } }, days);
   }
 
-  function KeyFacts(props) {
-    return h('section', { className: 'rn-facts', id: props.id }, h('div', { className: 'rn-facts-inner' },
-      h('div', { className: 'rn-facts-head' },
-        h('div', { className: 'rn-facts-lead' },
-          props.eyebrow ? h('p', { className: 'rn-facts-eyebrow' },
-            props.arrowSrc ? h('img', { src: props.arrowSrc, alt: '', width: 18, height: 18 }) : null, props.eyebrow) : null,
-          h('h2', { className: 'rn-facts-title' },
-            (props.title || []).map(function (t) { return h('span', { key: t, className: 'rn-facts-line' }, t, ' '); })),
-          props.cta ? h(Button, { href: props.cta.href, className: 'rn-facts-cta' }, props.cta.label) : null),
-        h('div', { className: 'rn-facts-intro' },
-          props.intro ? h('p', { className: 'rn-facts-hello' }, props.intro) : null,
-          (props.paragraphs || []).map(function (t) { return h('p', { key: t, className: 'rn-facts-text' }, t); }),
-          props.note ? h('p', { className: 'rn-facts-note' }, h('strong', null, props.note.title), ' ', props.note.text) : null))));
+  function Calculator(props) {
+    var s = React.useState(INICIAL), v = s[0], setV = s[1];
+    function set(k) { return function (x) { setV(function (o) { var n = Object.assign({}, o); n[k] = x; return n; }); }; }
+    var c = cuentas(v), L = props.labels;
+    var mine = Math.round(c.limpio / c.bruto * v.horas);
+    var over = v.habitacion > c.tope;
+    var data = {
+      horas: v.horas, mias: mine, salario: dinero(v.salario, true), habitacion: dinero(v.habitacion), semana: dinero(c.limpio),
+      mes: dinero(Math.round(c.mes / 10) * 10), reservas: dinero(c.reservas), tope: dinero(Math.floor(c.tope)), minimo: dinero(MINIMO, true)
+    };
+    function fill(t) { return t.replace(/\{(\w+)\}/g, function (m, k) { return data[k]; }); }
+    var rows = [
+      ['bruto', L.bruto, c.bruto], ['retenciones', L.retenciones, -c.retenciones], ['habitacion', L.habitacion, -c.habitacion],
+      ['gastos', v.transporte ? L.gastos : L.gastosSin, -c.gastos], ['limpio', L.limpio, c.limpio]
+    ];
+    return h('section', { className: 'rn-section', id: props.id }, h('div', { className: 'rn-section-inner' },
+      h(Head, props),
+      h('div', { className: 'rn-calc' },
+        h('div', { className: 'rn-calc-result' },
+          h('p', { className: 'rn-calc-figure' }, data.mes),
+          h('p', { className: 'rn-calc-unit' }, fill(L.resultado))),
+        h('div', { className: 'rn-calc-controls' },
+          h(Range, { name: 'horas', label: L.horas, min: 32, max: 48, step: 1, value: v.horas, text: fill(L.horasValor), onChange: set('horas') }),
+          h(Range, { name: 'salario', label: L.salario, min: MINIMO, max: MINIMO + 7, step: .25, value: v.salario, text: data.salario, onChange: set('salario') }),
+          h(Range, { name: 'habitacion', label: L.habitacionSemana, min: 80, max: 150, step: 5, value: v.habitacion, text: data.habitacion, onChange: set('habitacion') }),
+          h('label', { className: 'rn-switch' },
+            h('input', { type: 'checkbox', role: 'switch', checked: v.transporte, onChange: function (e) { set('transporte')(e.target.checked); } }),
+            h('span', null, L.transporte)),
+          h('p', { className: cx('rn-calc-tip', over && 'is-over'), role: 'status' }, fill(over ? L.topeSuperado : L.tope))),
+        h('div', { className: 'rn-calc-week' },
+          h('h3', { className: 'rn-subtitle' }, fill(L.semana)),
+          h(Week, { cuentas: c, horas: v.horas, dias: L.dias }),
+          h('dl', { className: 'rn-calc-rows' }, rows.map(function (r) {
+            return h('div', { key: r[0], className: 'is-' + r[0] }, h('dt', null, r[1]), h('dd', null, dinero(Math.round(r[2]))));
+          })),
+          h('p', { className: 'rn-calc-extra' }, rich(fill(L.reservas))))),
+      h('div', { className: 'rn-calc-foot' },
+        h(Button, { href: 'wa:' + fill(L.mensaje), variant: 'solid', icon: 'whatsapp' }, L.enviar),
+        h(FigureNote, { text: L.nota }))));
+  }
+
+  // ---- Iván: quién es, qué hace y qué no
+  function About(props) {
+    var f = props.facts, s = props.servicios;
+    return h('section', { className: 'rn-section rn-section-stone', id: f.id }, h('div', { className: 'rn-section-inner' },
+      h('div', { className: 'rn-about' },
+        h('img', { className: 'rn-about-photo', src: props.photoSrc, alt: T().fotoIvan, width: 640, height: 640, loading: 'lazy' }),
+        h('div', null,
+          h('h2', { className: 'rn-title' }, f.title.join(' ')),
+          h('div', { className: 'rn-prose' },
+            h('p', { className: 'rn-lede' }, f.intro),
+            f.paragraphs.map(function (t) { return h('p', { key: t }, t); }),
+            h('p', null, h('strong', null, f.note.title), ' ', f.note.text)),
+          h(Actions, { items: [Object.assign({ variant: 'line' }, f.cta)] }))),
+      h('div', { className: 'rn-hago', id: s.id },
+        h('h2', { className: 'rn-title' }, h(Lines, { lines: s.title })),
+        h('div', { className: 'rn-hago-cols' }, s.columns.map(function (c, i) {
+          return h('div', { key: c.title, className: i ? 'is-no' : 'is-si' },
+            h('h3', { className: 'rn-subtitle' }, c.title),
+            h('ul', null, c.items.map(function (it) {
+              return h('li', { key: it.title }, h('h4', null, it.title), h(Blocks, { blocks: it.blocks }));
+            })));
+        }))),
+      s.note ? h(Note, { note: s.note }) : null));
+  }
+
+  // ---- Requisitos: tres preguntas que dicen en el acto si tiene sentido seguir
+  function Requirements(props) {
+    var q = props.preguntas;
+    var s = React.useState({}), a = s[0], setA = s[1];
+    var done = q.every(function (x) { return a[x.id] != null; });
+    var no = q.filter(function (x) { return a[x.id] === x.no; });
+    // Lo que ya ha contestado aquí no se vuelve a preguntar en el formulario.
+    function go() { window.dispatchEvent(new CustomEvent('rn-requisitos', { detail: a })); }
+    return h('div', { className: 'rn-req-box' },
+      h('div', null,
+        h('h3', { className: 'rn-req-title' }, props.title),
+        h('p', null, rich(props.text))),
+      h('div', { className: 'rn-req-list' },
+        q.map(function (x, i) {
+          return h('fieldset', { key: x.id },
+            h('legend', null, props.items[i]),
+            h('div', { className: 'rn-req-options' }, x.options.map(function (o, k) {
+              var id = 'q-' + x.id + '-' + k;
+              return h('span', { key: o },
+                h('input', { type: 'radio', id: id, name: 'q-' + x.id, checked: a[x.id] === k, onChange: function () { setA(function (old) { var n = Object.assign({}, old); n[x.id] = k; return n; }); } }),
+                h('label', { htmlFor: id }, o));
+            })));
+        }),
+        h('div', { className: 'rn-req-result', role: 'status' },
+          no.length ? h('p', { className: 'is-no' }, props.no)
+            : done ? h(React.Fragment, null, h('p', null, props.si), h(Button, { href: '#candidatura', onClick: go }, props.cta))
+              : null)));
   }
 
   function spot(c) {
@@ -458,7 +446,6 @@
     return h('section', { className: 'rn-countries', id: props.id, ref: section, 'data-tone': selected || active || null },
       h('div', { className: 'rn-countries-head' },
         h('div', null,
-          props.eyebrow ? h('p', { className: 'rn-eyebrow' }, props.eyebrow) : null,
           h('h2', { className: 'rn-title' }, h(Lines, { lines: props.title }))),
         h('div', { className: 'rn-countries-intro' },
           props.text ? h('p', { className: 'rn-lead' }, rich(props.text)) : null,
@@ -632,17 +619,6 @@
   }
 
   // ---- Inicio
-  function Services(props) {
-    return h('section', { className: 'rn-section', id: props.id }, h('div', { className: 'rn-section-inner' },
-      h(Head, props),
-      h('div', { className: 'rn-services' }, (props.columns || []).map(function (c) {
-        return h('div', { key: c.title },
-          h('h3', { className: 'rn-subtitle' }, c.title),
-          c.items.map(function (it) { return h(Disclosure, { key: it.title, title: it.title, blocks: it.blocks }); }));
-      })),
-      props.note ? h(Note, { note: props.note }) : null));
-  }
-
   // Foto de cada perfil. En el acordeón, el panel cerrado enseña una franja de la foto centrada en el
   // trabajador (focus, en %) y al abrirse se ve entera. Son imágenes ilustrativas y lo dicen.
   function JobPhoto(props) {
@@ -659,14 +635,11 @@
   function Profiles(props) {
     var items = props.items || [];
     var aState = React.useState(0), active = aState[0], setActive = aState[1];
-    var tState = React.useState(false), touched = tState[0], setTouched = tState[1];
-    var rail = React.useRef(null), seen = React.useRef(false), stopped = React.useRef(false);
+    var rail = React.useRef(null);
 
     React.useEffect(function () {
       var el = rail.current;
       if (!window.IntersectionObserver) return undefined;
-      var calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      var view = new IntersectionObserver(function (e) { seen.current = e[0].isIntersecting; }, { threshold: .5 });
       // En móvil se desliza con el dedo: manda la tarjeta que queda centrada.
       var swipe = new IntersectionObserver(function (entries) {
         if (el.scrollWidth <= el.clientWidth + 1) return;
@@ -674,41 +647,27 @@
           if (e.isIntersecting) setActive(Array.prototype.indexOf.call(el.children, e.target));
         });
       }, { root: el, threshold: .7 });
-      view.observe(el);
       Array.prototype.forEach.call(el.children, function (c) { swipe.observe(c); });
-      var timer = calm ? 0 : setInterval(function () {
-        if (seen.current && !stopped.current && el.scrollWidth <= el.clientWidth + 1) setActive(function (i) { return (i + 1) % items.length; });
-      }, 5000);
-      return function () { view.disconnect(); swipe.disconnect(); clearInterval(timer); };
+      return function () { swipe.disconnect(); };
     }, []);
-
-    function pick(i) {
-      stopped.current = true;
-      setTouched(true);
-      setActive(i);
-    }
 
     return h('section', { className: 'rn-section rn-section-stone', id: props.id }, h('div', { className: 'rn-section-inner' },
       h(Head, props),
-      h('ul', { className: cx('rn-jobs', !touched && 'is-auto'), ref: rail, style: { '--rn-n': items.length } }, items.map(function (p, i) {
+      h('ul', { className: 'rn-jobs', ref: rail, style: { '--rn-n': items.length } }, items.map(function (p, i) {
         var on = i === active;
-        return h('li', { key: p.id, className: cx('rn-job', on && 'is-on'), onMouseEnter: function () { pick(i); } },
+        return h('li', { key: p.id, className: cx('rn-job', on && 'is-on'), onMouseEnter: function () { setActive(i); } },
           h(JobPhoto, { photo: p.photo, focus: p.focus }),
-          h('button', { type: 'button', className: 'rn-job-hit', 'aria-label': p.short + ': ' + p.title, 'aria-pressed': on, onFocus: function () { pick(i); }, onClick: function () { pick(i); } },
+          h('button', { type: 'button', className: 'rn-job-hit', 'aria-label': p.short + ': ' + p.title, 'aria-pressed': on, onFocus: function () { setActive(i); }, onClick: function () { setActive(i); } },
             h('span', { className: 'rn-job-label' }, p.short)),
           h('div', { className: 'rn-job-body' },
             h('p', { className: 'rn-minicard-eyebrow' }, p.eyebrow),
             h('h3', { className: 'rn-profile-title' }, p.title),
-            h('p', { className: 'rn-profile-text' }, rich(p.text))),
-          h('span', { className: 'rn-job-time', 'aria-hidden': 'true' }));
+            h('p', { className: 'rn-profile-text' }, rich(p.text))));
       })),
       h('ol', { className: 'rn-jobs-dots', 'aria-hidden': 'true' }, items.map(function (p, i) {
         return h('li', { key: p.id, className: i === active ? 'is-on' : null });
       })),
-      props.requisitos ? h('aside', { className: 'rn-requisitos' },
-        h('h3', { className: 'rn-subtitle' }, props.requisitos.title),
-        h('ul', null, props.requisitos.items.map(function (x) { return h('li', { key: x }, rich(x)); })),
-        props.requisitos.text ? h('p', null, rich(props.requisitos.text)) : null) : null,
+      props.requisitos ? h(Requirements, props.requisitos) : null,
       props.note ? h('div', { className: 'rn-profiles-note' },
         h('h3', { className: 'rn-subtitle' }, props.note.title),
         h('div', { className: 'rn-prose' }, h(Blocks, { blocks: props.note.blocks }))) : null));
@@ -717,7 +676,6 @@
   function Process(props) {
     return h('section', { className: 'rn-section', id: props.id }, h('div', { className: 'rn-section-inner rn-process' },
       h('div', { className: 'rn-process-head' },
-        props.eyebrow ? h('p', { className: 'rn-eyebrow' }, props.eyebrow) : null,
         h('h2', { className: 'rn-title' }, h(Lines, { lines: props.title })),
         props.text ? h('p', { className: 'rn-lead' }, rich(props.text)) : null,
         props.actions ? h(Actions, { items: props.actions }) : null),
@@ -777,14 +735,19 @@
   }
 
   function GuideCallout(props) {
-    return h('section', { className: 'rn-section' }, h('div', { className: 'rn-section-inner rn-callout-box' },
-      h('div', { className: 'rn-callout' },
-        h('div', null,
-          props.eyebrow ? h('p', { className: 'rn-eyebrow' }, props.eyebrow) : null,
-          h('h2', { className: 'rn-title' }, h(Lines, { lines: props.title }))),
-        h('div', null,
-          props.text ? h('p', { className: 'rn-lead' }, rich(props.text)) : null,
-          props.cta ? h(Button, { href: props.cta.href, variant: 'solid' }, props.cta.label) : null))));
+    return h('section', { className: 'rn-section' }, h('div', { className: 'rn-section-inner rn-guia' },
+      h('div', { className: 'rn-guia-head' },
+        h('h2', { className: 'rn-title' }, h(Lines, { lines: props.title })),
+        h('p', { className: 'rn-lead' }, rich(props.text)),
+        h(Button, { href: props.cta.href, variant: 'solid' }, props.cta.label)),
+      h('ul', { className: 'rn-guia-list', id: props.topics.id }, props.topics.items.map(function (it) {
+        return h('li', { key: it.href },
+          h('img', { src: it.src, alt: '', width: it.width, height: it.height, loading: 'lazy' }),
+          h('div', null,
+            h('h3', null, h('a', { href: it.href }, it.title)),
+            h('p', { className: 'rn-guia-figure' }, h('strong', null, it.figure), ' ', it.unit, it.figureNote ? ' *' : null),
+            h('p', null, it.text)));
+      }), h('li', { className: 'rn-guia-note' }, h(FigureNote, { text: props.topics.items[0].figureNote })))));
   }
 
   function Field(props) {
@@ -815,10 +778,13 @@
   }
 
   function Part(props) {
-    return h('fieldset', { className: 'rn-form-part' },
-      h('legend', null, h('span', { className: 'rn-form-step' }, props.step), props.title),
+    return h('fieldset', { className: 'rn-form-part', hidden: props.hidden },
+      h('legend', { tabIndex: -1 }, props.title),
       h('div', { className: 'rn-form-grid' }, props.children));
   }
+
+  // Campos obligatorios de cada paso, en orden. El tercero (destino e idiomas) es todo opcional.
+  var PASOS = [['nombre', 'telefono', 'email'], ['edad', 'nacionalidad_ue', 'nivel_ingles'], [], ['carnet', 'sector'], ['consentimiento_rgpd']];
 
   // Tiempo máximo de espera del envío. Pasado ese tiempo no se sabe si llegó, y así se dice.
   var SEND_TIMEOUT = 20000;
@@ -831,10 +797,44 @@
     var eState = React.useState({}), errors = eState[0], setErrors = eState[1];
     var sState = React.useState(false), sending = sState[0], setSending = sState[1];
     var fState = React.useState(''), failure = fState[0], setFailure = fState[1];
+    // Con JavaScript la candidatura va paso a paso; sin él, los cinco bloques se ven seguidos.
+    var pState = React.useState(0), step = pState[0], setStep = pState[1];
+    var target = React.useRef(null);
     var ref = React.useRef(null);
     var action = raiz() + (form.endpoint || 'enviar.php');
 
-    React.useEffect(function () { setLive(true); }, []);
+    React.useEffect(function () {
+      setLive(true);
+      // El comprobador de requisitos ya ha preguntado la nacionalidad y el inglés.
+      function fill(ev) {
+        var el = ref.current.elements, a = ev.detail;
+        el.nacionalidad_ue.value = optValue(form.nacionalidad.options[a.pasaporte + 1]);
+        el.nivel_ingles.value = optValue(form.ingles[a.ingles + 1]);
+      }
+      window.addEventListener('rn-requisitos', fill);
+      return function () { window.removeEventListener('rn-requisitos', fill); };
+    }, []);
+
+    // Al cambiar de paso, el foco va al primer error o al título del bloque, y la ficha se queda a la vista.
+    React.useEffect(function () {
+      var name = target.current;
+      if (name === null) return;
+      target.current = null;
+      var box = ref.current.getBoundingClientRect();
+      if (box.top < 0 || box.top > innerHeight * .6) ref.current.scrollIntoView({ block: 'start' });
+      if (name) focus(name);
+      else ref.current.querySelectorAll('.rn-form-part > legend')[step].focus({ preventScroll: true });
+    }, [step]);
+
+    function focus(name) {
+      var el = ref.current.elements[name];
+      (el && el.length && !el.tagName ? el[0] : el).focus();
+    }
+
+    function go(to, name) {
+      target.current = name || '';
+      setStep(to);
+    }
 
     function check(fd) {
       var e = {}, m = L.errores || {};
@@ -856,14 +856,19 @@
       var fd = new FormData(ref.current);
       if (fd.get('bot-field')) return;
       var e = check(fd);
+      var last = step === PASOS.length - 1;
+      // Antes del último paso, el botón (o Intro) solo comprueba lo de este paso y avanza.
+      if (!last) Object.keys(e).forEach(function (k) { if (PASOS[step].indexOf(k) < 0) delete e[k]; });
       setErrors(e);
       setFailure('');
       var first = Object.keys(e)[0];
       if (first) {
-        var el = ref.current.elements[first];
-        (el && el.length && !el.tagName ? el[0] : el).focus();
+        var where = PASOS.findIndex(function (f) { return f.indexOf(first) > -1; });
+        if (where === step) focus(first);
+        else go(where, first);
         return;
       }
+      if (!last) { go(step + 1); return; }
       // Lo marcado en cada grupo va junto, separado por comas, para que el correo sea fácil de leer.
       ['destino', 'idiomas', 'carnet'].forEach(function (name) {
         var all = fd.getAll(name);
@@ -916,13 +921,12 @@
       }));
     }
 
-    return h('section', { className: 'rn-section rn-section-stone', id: props.id }, h('div', { className: 'rn-section-inner rn-apply' },
+    return h('section', { className: 'rn-section rn-section-noche', id: props.id }, h('div', { className: 'rn-section-inner rn-apply' },
       h('div', { className: 'rn-apply-side' },
-        props.eyebrow ? h('p', { className: 'rn-eyebrow' }, props.eyebrow) : null,
         h('h2', { className: 'rn-title' }, h(Lines, { lines: props.title })),
         (props.paragraphs || []).map(function (p) { return h('p', { key: p, className: 'rn-lead' }, rich(p)); }),
         props.whatsapp ? h('div', { className: 'rn-apply-wa' },
-          h(Button, { href: 'wa:', variant: 'solid', icon: 'whatsapp' }, props.whatsapp.label),
+          h(Button, { href: 'wa:', variant: 'outline', icon: 'whatsapp' }, props.whatsapp.label),
           h('p', { className: 'rn-fine' }, props.whatsapp.note)) : null),
       h('form', { ref: ref, className: 'rn-form', name: form.name, method: 'POST', action: action, noValidate: live, onSubmit: live ? submit : null, onChange: live ? recheck : null },
         h('input', { type: 'hidden', name: 'form-name', value: form.name }),
@@ -932,8 +936,11 @@
           h('label', null, form.trap, h('input', { type: 'text', name: 'bot-field', tabIndex: -1, autoComplete: 'off' }))),
         h('div', { className: 'rn-form-head' },
           h('p', { className: 'rn-form-title' }, form.heading),
-          h('p', { className: 'rn-fine' }, form.required)),
-        h(Part, { step: '01', title: parts[0] },
+          h('p', { className: 'rn-fine' }, form.required),
+          live ? h('div', { className: 'rn-form-progress' },
+            h('p', { role: 'status' }, L.progreso.replace('{n}', step + 1).replace('{total}', PASOS.length)),
+            h('span', { 'aria-hidden': 'true' }, h('i', { style: { transform: 'scaleX(' + (step + 1) / PASOS.length + ')' } }))) : null),
+        h(Part, { hidden: live && step !== 0, title: parts[0] },
           h(Field, { id: 'f-nombre', label: L.nombre, required: true, wide: true, error: errors.nombre },
             h('input', input('nombre', { type: 'text', required: true, autoComplete: 'name', placeholder: L.nombrePh }))),
           h(Field, { id: 'f-telefono', label: L.whatsapp, required: true, error: errors.telefono },
@@ -943,29 +950,31 @@
               h('input', input('telefono', { type: 'tel', required: true, autoComplete: 'tel-national', inputMode: 'tel', placeholder: L.telefonoPh })))),
           h(Field, { id: 'f-email', label: L.email, required: true, error: errors.email },
             h('input', input('email', { type: 'email', required: true, autoComplete: 'email', inputMode: 'email', placeholder: L.emailPh })))),
-        h(Part, { step: '02', title: parts[1] },
+        h(Part, { hidden: live && step !== 1, title: parts[1] },
           h(Field, { id: 'f-edad', label: L.edad, required: true, error: errors.edad },
             h('input', input('edad', { type: 'text', required: true, inputMode: 'numeric', maxLength: 2, pattern: '[0-9]{2}', placeholder: L.edadPh, 'aria-describedby': errors.edad ? 'f-edad-error' : 'f-edad-hint' })),
             h('p', { className: 'rn-field-help', id: 'f-edad-hint' }, form.edadHint)),
           h(Field, { id: 'f-nacionalidad_ue', label: form.nacionalidad.label, required: true, error: errors.nacionalidad_ue }, select('nacionalidad_ue', form.nacionalidad.options)),
           h(Field, { id: 'f-nivel_ingles', label: L.ingles, required: true, wide: true, error: errors.nivel_ingles }, select('nivel_ingles', form.ingles))),
-        h(Part, { step: '03', title: parts[2] },
+        h(Part, { hidden: live && step !== 2, title: parts[2] },
           h(Checks, { name: 'destino', label: L.destino, hint: L.destinoHint, options: form.destinos }),
           h(Checks, { name: 'idiomas', label: L.idiomas, hint: L.idiomasHint, options: form.idiomas })),
-        h(Part, { step: '04', title: parts[3] },
+        h(Part, { hidden: live && step !== 3, title: parts[3] },
           h(Checks, { name: 'carnet', label: L.carnet, hint: L.carnetHint, options: form.carnet, required: true, error: errors.carnet }),
           h(Field, { id: 'f-sector', label: L.sector, required: true, error: errors.sector }, select('sector', form.sector)),
           h(Field, { id: 'f-disponibilidad', label: L.disponibilidad, hint: L.disponibilidadHint }, h('input', input('disponibilidad', { type: 'date' }))),
           h(Field, { id: 'f-mensaje', label: L.mensaje, hint: L.mensajeHint, wide: true },
             h('textarea', input('mensaje', { rows: 3, placeholder: L.mensajePh })))),
-        h(Part, { step: '05', title: parts[4] },
+        h(Part, { hidden: live && step !== 4, title: parts[4] },
           h('div', { className: 'rn-consent rn-field-wide' },
             h('label', null,
               h('input', input('consentimiento_rgpd', { type: 'checkbox', required: true, value: form.consentValue, className: null })),
               h('span', null, rich(form.consent), h('span', { className: 'rn-req', 'aria-hidden': 'true' }, ' *'))),
             errors.consentimiento_rgpd ? h('p', { className: 'rn-field-error', id: 'f-consentimiento_rgpd-error' }, errors.consentimiento_rgpd) : null)),
         h('div', { className: 'rn-form-end rn-field-wide' },
-          h(Button, { type: 'submit', disabled: sending }, sending ? L.enviando : form.submit),
+          h('div', { className: 'rn-form-buttons' },
+            live && step ? h(Button, { type: 'button', variant: 'line', onClick: function () { setErrors({}); go(step - 1); } }, L.atras) : null,
+            h(Button, { type: 'submit', disabled: sending }, sending ? L.enviando : live && step < PASOS.length - 1 ? L.siguiente : form.submit)),
           h('p', { className: 'rn-fine' }, form.foot),
           failure ? h('p', { className: 'rn-field-error', role: 'alert' }, rich(failure)) : null))));
   }
@@ -991,27 +1000,18 @@
         })))));
   }
 
-  // Botón flotante de WhatsApp, abajo a la derecha en todas las páginas. Funciona sin JavaScript;
-  // js/asistente.js pone encima el orbe del asistente y aparta los dos al llegar al final del pie.
-  function WhatsAppOrb(props) {
-    return h('a', Object.assign({ className: 'rn-wa-orb', 'aria-label': (props && props.label) || T().whatsappOrb }, linkProps('wa:')),
-      h('svg', { viewBox: '0 0 24 24', 'aria-hidden': 'true' }, h('path', { d: ICONS.whatsapp })));
-  }
-
   // ---- Páginas interiores
   function PageHero(props) {
     return h('section', { className: 'rn-pagehero' },
       h('div', { className: 'rn-hero-field rn-on-navy' },
-        props.header || null,
         h('div', { className: 'rn-pagehero-body' },
           h('div', null,
-            props.eyebrow ? h('p', { className: 'rn-eyebrow' }, props.eyebrow) : null,
             h('h1', { className: 'rn-pagehero-title' }, h(Lines, { lines: props.title, accent: props.accent }))),
           h('div', { className: 'rn-pagehero-side' },
             (props.text || []).map(function (p) { return h('p', { key: p }, rich(p)); }),
             props.updated ? h('p', { className: 'rn-pagehero-date' }, props.updated) : null,
             props.actions ? h(Actions, { items: props.actions }) : null)),
-        h(Curve)));
+        h('div', { className: 'rn-horizonte', 'aria-hidden': 'true' })));
   }
 
   function Toc(props) {
@@ -1044,7 +1044,6 @@
   function Chapter(props) {
     return h('section', { className: 'rn-chapter', id: props.id },
       props.title ? h('div', { className: 'rn-chapter-head' },
-        props.eyebrow ? h('p', { className: 'rn-eyebrow' }, props.eyebrow) : null,
         h('h2', { className: 'rn-title' }, h(Lines, { lines: props.title })),
         props.deck ? h('p', { className: 'rn-lead' }, rich(props.deck)) : null) : null,
       h('div', { className: 'rn-prose' }, h(Blocks, { blocks: props.blocks })));
@@ -1101,7 +1100,6 @@
     return h('section', { className: 'rn-section' }, h('div', { className: 'rn-section-inner rn-callout-box' },
       h('div', { className: 'rn-callout' },
         h('div', null,
-          props.eyebrow ? h('p', { className: 'rn-eyebrow' }, props.eyebrow) : null,
           h('h2', { className: 'rn-title' }, h(Lines, { lines: props.title }))),
         h('div', null,
           (props.text || []).map(function (p) { return h('p', { key: p, className: 'rn-lead' }, rich(p)); }),
@@ -1114,5 +1112,5 @@
       h('div', { className: 'rn-prose' }, h(Blocks, { blocks: props.blocks }))));
   }
 
-  window.RumboNorte = Object.assign(window.RumboNorte || {}, { Button: Button, Sticker: Sticker, Header: Header, LogoStrip: LogoStrip, Hero: Hero, TopicCards: TopicCards, KeyFacts: KeyFacts, Countries: Countries, Services: Services, Profiles: Profiles, Process: Process, Faq: Faq, MoneyFlow: MoneyFlow, GuideCallout: GuideCallout, Application: Application, Footer: Footer, WhatsAppOrb: WhatsAppOrb, PageHero: PageHero, Article: Article, Reading: Reading, Goals: Goals, Story: Story, Limits: Limits, Cta: Cta, LegalPage: LegalPage, Note: Note, Blocks: Blocks });
+  window.RumboNorte = Object.assign(window.RumboNorte || {}, { dinero: dinero, cuentas: cuentas, Button: Button, Header: Header, Flight: Flight, Assurance: Assurance, Calculator: Calculator, About: About, Countries: Countries, Profiles: Profiles, Process: Process, Faq: Faq, MoneyFlow: MoneyFlow, GuideCallout: GuideCallout, Application: Application, Footer: Footer, PageHero: PageHero, Article: Article, Reading: Reading, Goals: Goals, Story: Story, Limits: Limits, Cta: Cta, LegalPage: LegalPage, Note: Note, Blocks: Blocks });
 })();

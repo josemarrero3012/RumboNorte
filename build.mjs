@@ -23,10 +23,10 @@ const escape = (s) => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').r
 const VENDOR = ['lib/react.js', 'lib/react-dom.js', 'js/config.js', 'js/bundle.js'];
 // Propios de cada idioma: textos de interfaz, páginas, menú y pie; después, el contenido de la página.
 const SHARED = ['textos', 'paginas', 'comun'];
-const CSS = ['css/fuentes.css', 'css/tokens.css', 'css/bundle.css', 'css/site.css', 'css/asistente.css'];
-const NOSCRIPT = '.rn-country[hidden]{display:block}.rn-country{animation:none}.rn-jobs{display:block;height:auto}.rn-job{margin-bottom:12px}.rn-job .rn-job-plate,.rn-job .rn-job-body{position:static;width:auto;margin:0;opacity:1}.rn-job-hit{display:none}';
+const CSS = ['css/fuentes.css', 'css/tokens.css', 'css/bundle.css', 'css/portada.css', 'css/inicio.css', 'css/asistente.css'];
+const NOSCRIPT = '.rn-country[hidden]{display:block}.rn-country{animation:none}.rn-jobs{display:block;height:auto}.rn-job{margin-bottom:12px}.rn-job .rn-job-plate,.rn-job .rn-job-body{position:static;width:auto;margin:0;opacity:1}.rn-job-hit,.rn-req-options,.rn-calc-controls input{display:none}';
 // Marca la página como «con JavaScript» antes de pintar, para que el menú móvil no dé un salto.
-const JS_FLAG = "document.documentElement.classList.add('rn-js')";
+const JS_FLAG = "document.documentElement.classList.add('rn-js', 'rn-vuela')";
 
 // Lee la configuración para saber los idiomas.
 const cfgBox = vm.createContext({});
@@ -49,7 +49,7 @@ mkdirSync(join(DIST, 'lib'), { recursive: true });
 cpSync(join(WEB, 'assets'), join(DIST, 'assets'), { recursive: true });
 cpSync(join(WEB, 'lib/three'), join(DIST, 'lib/three'), { recursive: true });
 cpSync(join(WEB, 'lib/gsap'), join(DIST, 'lib/gsap'), { recursive: true });
-for (const f of ['paises-3d.js', 'camino.js', 'heroe.js', 'proceso.js', 'cifras.js', 'titulos.js', 'desplegables.js', 'detalles.js', 'candidatura.js', 'lectura.js', 'recorrido.js', 'nomina.js', 'flujo.js', 'gsap.js', 'asistente.js', 'asistente-datos.js']) cpSync(join(WEB, 'js', f), join(DIST, 'js', f));
+for (const f of ['paises-3d.js', 'vuelo.js', 'vuelo-3d.js', 'proceso.js', 'cifras.js', 'desplegables.js', 'lectura.js', 'recorrido.js', 'nomina.js', 'flujo.js', 'gsap.js', 'asistente.js', 'asistente-datos.js']) cpSync(join(WEB, 'js', f), join(DIST, 'js', f));
 for (const l of LANGS.filter((x) => x.dir)) {
   mkdirSync(join(DIST, 'js', l.code), { recursive: true });
   cpSync(join(WEB, 'js', l.code, 'asistente-datos.js'), join(DIST, 'js', l.code, 'asistente-datos.js'));
@@ -102,7 +102,7 @@ ${name === 'noencontrada' ? `<base href="${SUB}/${lang.dir}">\n` : ''}<meta name
 <meta name="description" content="${escape(page.description)}">
 <meta name="robots" content="${SUB ? 'noindex, nofollow' : page.hidden ? 'noindex, follow' : 'index, follow'}">
 <meta name="author" content="Iván Guerra Arroyo">
-<meta name="theme-color" content="#15345c">
+<meta name="theme-color" content="#081c36">
 <link rel="canonical" href="${url}">
 ${alternates}<meta property="og:type" content="website">
 <meta property="og:site_name" content="${CFG.marca}">
@@ -120,7 +120,7 @@ ${LANGS.filter((l) => l.code !== lang.code).map((l) => `<meta property="og:local
 <meta name="twitter:image" content="${image}">
 <link rel="icon" href="${up}assets/logos/favicon.png" type="image/png">
 <link rel="apple-touch-icon" href="${up}assets/logos/apple-touch-icon.png">
-<link rel="preload" href="${up}assets/fuentes/anton-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="${up}assets/fuentes/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="${up}assets/fuentes/figtree-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="${up}${css}">
 <noscript><style>${NOSCRIPT}</style></noscript>

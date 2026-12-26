@@ -1,4 +1,4 @@
-// Las cifras cuentan desde cero: en las tarjetas del inicio al abrirlas, y en las de Metas al llegar a ellas.
+// Las cifras de Metas cuentan desde cero al llegar a ellas.
 // Sirve para cualquier texto con números («1.250–1.500 €», «~50 €/año», «2 registros»): solo se mueven los números.
 import { loadGsap } from './gsap.js';
 
@@ -7,9 +7,8 @@ const NUM = /\d{1,3}(?:[.,]\d{3})+|\d+/g;
 const group = (n, sep) => (sep ? String(n).replace(/\B(?=(\d{3})+(?!\d))/g, sep) : String(n));
 
 export async function mount() {
-  const cards = [...document.querySelectorAll('.rn-card')].filter((c) => c.querySelector('.rn-card-figure'));
   const stats = [...document.querySelectorAll('.rn-stats-value')];
-  if (!cards.length && !stats.length) return;
+  if (!stats.length) return;
   const { gsap, ScrollTrigger } = await loadGsap();
 
   function frame(final, t) {
@@ -30,20 +29,6 @@ export async function mount() {
   }
 
   gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
-    const off = [];
-    const on = (el, type, fn) => { el.addEventListener(type, fn); off.push(() => el.removeEventListener(type, fn)); };
-    const hover = window.matchMedia('(hover: hover)').matches;
-
-    // La tarjeta se abre al pasar el ratón, con el foco o con su botón en el móvil: la cifra cuenta mientras entra.
-    cards.forEach((card) => {
-      const figure = card.querySelector('.rn-card-figure');
-      const go = () => count(figure, .12);
-      if (hover) on(card, 'mouseenter', go);
-      on(card, 'focusin', (e) => { if (!card.contains(e.relatedTarget)) go(); });
-      const toggle = card.querySelector('.rn-card-toggle');
-      if (toggle) on(toggle, 'click', () => { if (!card.classList.contains('is-open')) go(); });
-    });
-
     // Las de Metas que aún no se ven esperan a cero; las que ya están a la vista se dejan como están.
     const triggers = stats.filter((el) => el.getBoundingClientRect().top > window.innerHeight).map((el) => {
       el.dataset.final = el.dataset.final || el.textContent;
@@ -52,9 +37,8 @@ export async function mount() {
     });
 
     return () => {
-      off.forEach((f) => f());
       triggers.forEach((t) => t.kill());
-      [...cards.map((c) => c.querySelector('.rn-card-figure')), ...stats].forEach((el) => {
+      stats.forEach((el) => {
         gsap.killTweensOf(el);
         if (el.dataset.final) el.textContent = el.dataset.final;
       });
