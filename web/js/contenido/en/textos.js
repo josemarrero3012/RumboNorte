@@ -15,8 +15,6 @@ window.RumboNorteTextos = {
   cerrarMenu: 'Close menu',
   idioma: 'Language',
   o: 'or',
-  heroLead: 'Your job in',
-  heroRing: 'Rumbo Norte, work in Europe',
   abrir: 'Open',
   cerrar: 'Close',
   leerMas: 'Read more',
@@ -27,7 +25,6 @@ window.RumboNorteTextos = {
   imagenIlustrativa: 'Illustrative image',
   indice: 'Contents',
   fotoIvan: 'Iván Guerra Arroyo, recruiter at Rumbo Norte',
-  whatsappOrb: 'Message Iván on WhatsApp',
   form: {
     parts: ['Contact details', 'Requirements', 'Destination and languages', 'Your profile', 'Consent'],
     nombre: 'Full name',
@@ -66,8 +63,9 @@ window.RumboNorteTextos = {
       consentimiento_rgpd: 'Without this box I can’t assess your application.'
     },
     tardanza: 'Sending is taking longer than usual and I can’t tell whether it arrived. Before you send it again, [message me on WhatsApp](wa:) and we’ll check.',
-    progreso: '{n} of {total} required sections complete',
-    listo: 'All set: you can send it now.'
+    progreso: 'Step {n} of {total}',
+    siguiente: 'Continue',
+    atras: 'Back'
   },
   asistente: {
     abrir: 'Open the assistant: ask me',

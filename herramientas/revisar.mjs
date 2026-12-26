@@ -9,10 +9,13 @@ import { open } from './navegador.mjs';
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 const DIST = join(ROOT, 'dist');
 const OLD = 'https://chic-sundae-b10e15.netlify.app/';
-const PORT = 4330;
+const PORT = +process.env.PUERTO || 4330; // con otro PUERTO se pueden lanzar varias partes a la vez
+const CDP = PORT + 5000;
 const HOST = `http://localhost:${PORT}`;
 const PAGES = readdirSync(DIST).filter((f) => f.endsWith('.html'));
-const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.webp': 'image/webp', '.png': 'image/png', '.jpg': 'image/jpeg', '.woff2': 'font/woff2', '.glb': 'model/gltf-binary' };
+// Las traducciones comparten maquetación: basta con mirar sus portadas, donde los textos van más justos.
+const SCREENS = [...PAGES, 'en/index.html', 'pl/index.html', 'pt/index.html'];
+const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.webp': 'image/webp', '.png': 'image/png', '.jpg': 'image/jpeg', '.woff2': 'font/woff2', '.glb': 'model/gltf-binary', '.svg': 'image/svg+xml' };
 const problems = [];
 const report = (area, text) => { problems.push(`[${area}] ${text}`); };
 const only = process.argv[2];
@@ -67,6 +70,7 @@ function links() {
       if (/^https?:/.test(h)) { outside.add(h); continue; }
       if (/^(mailto|tel):/.test(h)) continue;
       const [path, hash] = h.split('#');
+      if (/^(en|pl|pt)\//.test(path)) continue; // los enlaces entre idiomas los revisa comprobar.mjs
       const target = path === '' ? f : /^\.?\/$/.test(path) ? 'index.html' : path.replace(/^\.?\//, '');
       if (!ids[target]) { report('enlace', `${f}: ${h} no existe`); continue; }
       if (hash && !ids[target].has(hash)) report('enlace', `${f}: el ancla ${h} no existe`);
@@ -93,7 +97,7 @@ const SCAN = `(() => {
     const cs = getComputedStyle(el);
     if (cs.display === 'none' || cs.visibility === 'hidden') continue;
     const r = el.getBoundingClientRect();
-    if (r.width && r.right > w + 1 && !el.closest('.rn-logostrip, .rn-countries, .rn-hero-field, .rn-hero-curve, .rn-form-trap, .rn-skip, .rn-card, .rn-jobs')) out.push('se sale: ' + el.tagName + '.' + el.className);
+    if (r.width && r.right > w + 1 && !el.closest('.rn-countries, .rn-hero-field, .rn-vuelo, .rn-form-trap, .rn-skip, .rn-card, .rn-jobs')) out.push('se sale: ' + el.tagName + '.' + el.className);
     const own = [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim());
     if (own && parseFloat(cs.fontSize) < 15 && !el.closest('svg')) out.push('letra pequeña: ' + parseFloat(cs.fontSize) + 'px ' + el.textContent.slice(0, 40));
   }
@@ -110,11 +114,12 @@ const SCAN = `(() => {
 })()`;
 
 async function screens() {
-  let port = 9480;
-  for (const [w, h, mobile] of [[390, 844, true], [768, 1024, true], [1440, 900, false], [1920, 1080, false]]) {
+  let port = CDP;
+  // ANCHO=390 revisa solo ese ancho.
+  for (const [w, h, mobile] of [[390, 844, true], [768, 1024, true], [1440, 900, false], [1920, 1080, false]].filter((s) => !process.env.ANCHO || s[0] === +process.env.ANCHO)) {
     const b = await open({ w, h, mobile, port: port++ });
     await b.sleep(500);
-    for (const f of PAGES) {
+    for (const f of SCREENS) {
       b.logs.length = 0;
       await b.send('Page.navigate', { url: `${HOST}/${f}` });
       await b.sleep(1100);
@@ -127,31 +132,48 @@ async function screens() {
 }
 
 async function form() {
-  const b = await open({ w: 390, h: 844, mobile: true, port: 9490 });
+  const b = await open({ w: 390, h: 844, mobile: true, port: CDP + 10 });
   await b.sleep(400);
   await b.send('Page.navigate', { url: `${HOST}/` });
   await b.sleep(1500);
-  await b.ev(`document.querySelector('.rn-form button[type=submit]').click()`);
-  await b.sleep(200);
-  const errors = await b.ev(`document.querySelectorAll('.rn-form .rn-field-error').length`);
-  if (errors !== 9) report('formulario', `enviar vacío da ${errors} errores y deberían ser 9`);
-  if (!(await b.ev(`document.activeElement.name === 'nombre'`))) report('formulario', 'el foco no va al primer error');
-  await b.ev(`(() => {
+  // La candidatura va paso a paso: cada «Continuar» comprueba solo lo suyo y no deja pasar con errores.
+  const next = async () => { await b.ev(`document.querySelector('.rn-form button[type=submit]').click()`); await b.sleep(250); };
+  const step = () => b.ev(`[...document.querySelectorAll('.rn-form-part')].findIndex((p) => !p.hidden) + 1`);
+  const set = (values) => b.ev(`(() => {
     const f = document.querySelector('.rn-form');
-    const set = (n, v) => { const el = f.elements[n]; const d = Object.getOwnPropertyDescriptor(el.constructor.prototype, 'value'); d.set.call(el, v); el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true })); };
-    set('nombre', 'Prueba Local'); set('telefono', '600 000 000'); set('email', 'prueba@ejemplo.com');
-    set('edad', '27'); set('nacionalidad_ue', 'Sí'); set('nivel_ingles', f.elements.nivel_ingles.options[2].value);
-    f.elements.carnet[0].click(); set('sector', f.elements.sector.options[1].value);
-    f.elements.consentimiento_rgpd.click();
-    f.querySelector('button[type=submit]').click();
+    for (const [n, v] of Object.entries(${JSON.stringify(values)})) {
+      const el = f.elements[n];
+      if (v === true) { (el.length ? el[0] : el).click(); continue; }
+      const d = Object.getOwnPropertyDescriptor(el.constructor.prototype, 'value');
+      d.set.call(el, typeof v === 'number' ? el.options[v].value : v);
+      el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true }));
+    }
   })()`);
-  await b.sleep(1600);
+  const STEPS = [
+    [3, 'nombre', { nombre: 'Prueba Local', telefono: '600 000 000', email: 'prueba@ejemplo.com' }],
+    [3, 'edad', { edad: '27', nacionalidad_ue: 1, nivel_ingles: 2 }],
+    [0, '', {}],
+    [2, 'carnet', { carnet: true, sector: 1 }],
+    [1, 'consentimiento_rgpd', { consentimiento_rgpd: true }]
+  ];
+  for (const [i, [bad, first, values]] of STEPS.entries()) {
+    if ((await step()) !== i + 1) report('formulario', `debería ir por el paso ${i + 1} y va por el ${await step()}`);
+    if (bad) {
+      await next();
+      const errors = await b.ev(`document.querySelectorAll('.rn-form .rn-field-error').length`);
+      if (errors !== bad) report('formulario', `el paso ${i + 1} vacío da ${errors} errores y deberían ser ${bad}`);
+      if (!(await b.ev(`document.activeElement.name === '${first}'`))) report('formulario', `en el paso ${i + 1} el foco no va al primer error`);
+      await set(values);
+    }
+    await next();
+  }
+  await b.sleep(1400);
   if (!(await b.ev(`location.pathname`)).includes('gracias')) report('formulario', 'con datos válidos no llega a gracias.html');
   b.close();
 }
 
 async function noScript() {
-  const b = await open({ w: 390, h: 844, mobile: true, port: 9491 });
+  const b = await open({ w: 390, h: 844, mobile: true, port: CDP + 11 });
   await b.sleep(400);
   await b.send('Emulation.setScriptExecutionDisabled', { value: true });
   await b.send('Page.navigate', { url: `${HOST}/` });

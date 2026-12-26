@@ -1,21 +1,21 @@
-/* Rumbo Norte — generated from tokens.json */
+/* Los colores del viaje: azul de noche, naranja del amanecer y azul claro de día. */
 :root {
   --navy: #0b2543;
   --navy-raised: #15345c;
   --orange: #fd5d03;
   --orange-deep: #c24400;
   --surface: #ffffff;
-  --surface-tint: #fff4ec;
-  --sand-soft: #f1eadf;
-  --sage-soft: #e6ebe1;
-  --mist-soft: #e4ebf0;
-  --stone-soft: #f0f0ee;
-  --charcoal: #161616;
-  --charcoal-muted: #55554f;
+  --surface-tint: #fff1e8;
+  --sand-soft: #ffeee3;
+  --sage-soft: #dfeaf2;
+  --mist-soft: #e6ebf1;
+  --stone-soft: #eff4f8;
+  --charcoal: var(--navy);
+  --charcoal-muted: #4a5b70;
   --ink: var(--navy);
   --ink-muted: #4a5b70;
-  --line: #dfe3e8;
-  --line-soft: #d9d9d5;
+  --line: #d5dfe8;
+  --line-soft: #d5dfe8;
   --on-navy: #ffffff;
   --on-navy-muted: #c5d0dd;
   --on-orange: var(--navy);
@@ -28,6 +28,6 @@
   --radius-sm: 6px;
   --radius-md: 16px;
   --radius-pill: 999px;
-  --font-display: Anton, Impact, "Arial Narrow", sans-serif;
+  --font-display: Archivo, "Archivo Fallback", "Arial Black", system-ui, sans-serif;
   --font-sans: Figtree, system-ui, -apple-system, "Segoe UI", sans-serif;
 }

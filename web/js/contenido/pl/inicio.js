@@ -2,13 +2,16 @@
 window.RumboNorteContenido = window.RumboNorteContenido || {};
 window.RumboNorteContenido.inicio = {
   hero: {
-    countries: ['Holandii'],
-    also: 'Oferty także w Belgii i Niemczech.',
-    subtitle: 'Zanim się spakujesz, wyjaśniam ci na orientacyjnych liczbach, ile zwykle się zarabia, ile kosztuje pokój i ile może ci zostać na czysto. Jeśli przejdziesz rozmowę, przydzielam ci oferty od certyfikowanych agencji.',
-    note: 'Prosto, jak człowiek z człowiekiem, i bez kosztów dla ciebie.',
+    title: ['Twoja praca w Holandii,', 'z jasnym rozliczeniem.'],
+    subtitle: 'Zanim się spakujesz, wyjaśniam, ile się zarabia, ile kosztuje pokój i ile może ci zostać na czysto.',
     primaryCta: { label: 'Wyślij zgłoszenie', href: '#candidatura' },
-    secondaryCta: { label: 'Jak to działa', href: '#proceso' },
-    ring: 'Z Hiszpanii na północ Europy',
+    secondaryCta: { label: 'Oblicz, ile mi zostanie', href: '#cuentas' },
+    // El viaje de la portada. Las cifras las calcula la web: {bruto}, {resta}, {limpio} y {mes}.
+    viaje: [
+      { title: 'Startujesz z kwotą {bruto} brutto', text: 'To tydzień pracy, 40 godzin, za holenderską płacę minimalną na 2027 rok.' },
+      { title: 'Po drodze ubywa {resta}', text: 'Podatki, pokój, ubezpieczenie zdrowotne i transport. Tego prawie żadne ogłoszenie nie mówi.' },
+      { title: 'Lądujesz z kwotą {limpio} na czysto', text: 'Około {mes} miesięcznie, z już opłaconym pokojem. To kwota orientacyjna: policz to na swoich danych.' }
+    ],
     promises: [
       'Zawsze bezpłatnie dla kandydata',
       'Certyfikowane agencje pracy tymczasowej',
@@ -17,17 +20,10 @@ window.RumboNorteContenido.inicio = {
     ],
     person: { name: 'Jestem Iván', role: 'Twój rekruter w Rumbo Norte' },
     photoSrc: 'assets/fotos/ivan-retrato.webp',
-    map: {
-      src: 'assets/mapa/europa.svg',
-      width: 1000,
-      height: 1073,
-      origin: [177, 843],
-      places: [
-        { name: 'Holandii', id: 'nl', pin: [458, 443] },
-        { name: 'Niemczech', id: 'de', pin: [561, 490] },
-        { name: 'Belgii', id: 'be', pin: [432, 502] }
-      ]
-    },
+    // Imagen fija del vuelo mientras carga la escena; la saca herramientas/portada.mjs.
+    posterSrc: 'assets/mapa/vuelo.webp',
+    posterTallSrc: 'assets/mapa/vuelo-movil.webp',
+    logosLabel: 'Firmy',
     logos: [
       { name: 'OTTO Workforce', src: 'assets/empresas/otto-workforce.webp', width: 120, height: 44 },
       { name: 'Covebo', src: 'assets/empresas/covebo.webp', width: 168, height: 30 },
@@ -37,10 +33,36 @@ window.RumboNorteContenido.inicio = {
       { name: 'Tempo-Team', src: 'assets/empresas/tempo-team.webp', width: 170, height: 30 }
     ]
   },
+  cuentas: {
+    id: 'cuentas',
+    title: ['Ile ci zostaje', 'z tygodnia pracy.'],
+    text: 'Przesuń wartości i zobacz, do kogo trafia każda godzina. To szacunek dla Holandii, oparty na przykładzie z [poradnika](guia.html#nomina).',
+    labels: {
+      resultado: 'na czysto miesięcznie, z opłaconym pokojem',
+      horas: 'Godziny w tygodniu',
+      horasValor: '{horas} h',
+      salario: 'Stawka brutto za godzinę',
+      habitacionSemana: 'Pokój, za tydzień',
+      transporte: 'Agencja potrąca mi transport',
+      tope: 'Zgodnie z prawem przy tylu godzinach nie mogą potrącić za pokój więcej niż {tope} tygodniowo.',
+      topeSuperado: 'Uwaga: przy tylu godzinach i płacy minimalnej ustawowy limit za pokój to {tope} tygodniowo. Jeśli potrącają więcej, złóż reklamację.',
+      semana: 'Godziny dla ciebie: {mias} z {horas}',
+      dias: ['Pon', 'Wt', 'Śr', 'Czw', 'Pt', 'Sob'],
+      bruto: 'Wynagrodzenie brutto za tydzień',
+      retenciones: 'Podatki i emerytura',
+      habitacion: 'Pokój',
+      gastos: 'Ubezpieczenie zdrowotne i transport',
+      gastosSin: 'Ubezpieczenie zdrowotne',
+      limpio: 'Wpływa na twoje konto',
+      reservas: 'Oprócz tego odkładasz około **{reservas} brutto tygodniowo** na urlop i dodatek wakacyjny. To twoje pieniądze, wypłacane później.',
+      enviar: 'Omów te wyliczenia z Ivánem',
+      mensaje: 'Cześć Iván. Policzyłem to na twojej stronie: {horas} godzin tygodniowo, {salario} za godzinę i {habitacion} za pokój. Wychodzi około {mes} miesięcznie. Czy to dla mnie realne?',
+      nota: 'Kwota orientacyjna, nie obietnica. Zaliczka na podatek zależy od twojej sytuacji, a stawkę, zakwaterowanie i potrącenia ustala agencja, która cię zatrudni. Bez dodatków zmianowych i nadgodzin.'
+    }
+  },
   facts: {
     id: 'presentacion',
     eyebrow: 'Jedna osoba, jasne zasady',
-    arrowSrc: 'assets/logos/rumbo-norte-arrow.webp',
     title: [
       'Zanim',
       'się spakujesz,',
@@ -332,7 +354,15 @@ window.RumboNorteContenido.inicio = {
         'Obywatelstwo lub paszport Unii Europejskiej.',
         'Angielski co najmniej na poziomie B1 komunikatywnym.'
       ],
-      text: 'Są niezbędne i nie ma od nich wyjątków. Jeśli nie spełniasz któregoś z trzech, nie mogę przedstawić cię do żadnej z moich ofert.'
+      text: 'Są niezbędne i nie ma od nich wyjątków. Jeśli nie spełniasz któregoś z trzech, nie mogę przedstawić cię do żadnej z moich ofert.',
+      preguntas: [
+        { id: 'edad', options: ['Tak', 'Nie'], no: 1 },
+        { id: 'pasaporte', options: ['Tak', 'Nie'], no: 1 },
+        { id: 'ingles', options: ['Poniżej B1', 'B1', 'B2 lub wyżej'], no: 0 }
+      ],
+      si: 'Spełniasz wszystkie trzy. Możemy rozmawiać.',
+      no: 'Bez tego wymagania nie mogę przedstawić cię do żadnej z moich ofert. Wolę powiedzieć ci to teraz niż po rozmowie.',
+      cta: 'Zacznij zgłoszenie'
     },
     note: {
       title: 'Co pomaga w każdym profilu',

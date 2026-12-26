@@ -2,13 +2,16 @@
 window.RumboNorteContenido = window.RumboNorteContenido || {};
 window.RumboNorteContenido.inicio = {
   hero: {
-    countries: ['the Netherlands'],
-    also: 'Also vacancies in Belgium and Germany.',
-    subtitle: 'Before you pack your bags, I explain with approximate figures what people usually earn, what the room costs and how much you can expect to keep. If you pass the interview, I assign you vacancies from certified agencies.',
-    note: 'Straight talk, one to one, and free for you.',
+    title: ['Your job in the Netherlands,', 'with the numbers up front.'],
+    subtitle: 'Before you pack your bags, I explain what the pay is, what the room costs and how much you can expect to keep.',
     primaryCta: { label: 'Send my application', href: '#candidatura' },
-    secondaryCta: { label: 'How it works', href: '#proceso' },
-    ring: 'From Spain to northern Europe',
+    secondaryCta: { label: 'Work out what I’d keep', href: '#cuentas' },
+    // El viaje de la portada. Las cifras las calcula la web: {bruto}, {resta}, {limpio} y {mes}.
+    viaje: [
+      { title: 'You take off with {bruto} gross', text: 'That’s a 40-hour week on the 2027 Dutch minimum wage.' },
+      { title: 'Along the way you lose {resta}', text: 'Tax, room, health insurance and transport. What almost no job ad mentions.' },
+      { title: 'You land with {limpio} to keep', text: 'About {mes} a month, with the room already paid. It’s an approximate figure: run the numbers with your own details.' }
+    ],
     promises: [
       'Always free for the candidate',
       'Certified temporary work agencies',
@@ -17,17 +20,10 @@ window.RumboNorteContenido.inicio = {
     ],
     person: { name: 'I’m Iván', role: 'Your recruiter at Rumbo Norte' },
     photoSrc: 'assets/fotos/ivan-retrato.webp',
-    map: {
-      src: 'assets/mapa/europa.svg',
-      width: 1000,
-      height: 1073,
-      origin: [177, 843],
-      places: [
-        { name: 'the Netherlands', id: 'nl', pin: [458, 443] },
-        { name: 'Germany', id: 'de', pin: [561, 490] },
-        { name: 'Belgium', id: 'be', pin: [432, 502] }
-      ]
-    },
+    // Imagen fija del vuelo mientras carga la escena; la saca herramientas/portada.mjs.
+    posterSrc: 'assets/mapa/vuelo.webp',
+    posterTallSrc: 'assets/mapa/vuelo-movil.webp',
+    logosLabel: 'Companies',
     logos: [
       { name: 'OTTO Workforce', src: 'assets/empresas/otto-workforce.webp', width: 120, height: 44 },
       { name: 'Covebo', src: 'assets/empresas/covebo.webp', width: 168, height: 30 },
@@ -37,10 +33,36 @@ window.RumboNorteContenido.inicio = {
       { name: 'Tempo-Team', src: 'assets/empresas/tempo-team.webp', width: 170, height: 30 }
     ]
   },
+  cuentas: {
+    id: 'cuentas',
+    title: ['How much you keep', 'from a week’s work.'],
+    text: 'Move the values and see who gets each hour. It’s an estimate for the Netherlands, based on the example in [the guide](guia.html#nomina).',
+    labels: {
+      resultado: 'a month to keep, with the room paid',
+      horas: 'Hours per week',
+      horasValor: '{horas} h',
+      salario: 'Gross pay per hour',
+      habitacionSemana: 'Room, per week',
+      transporte: 'The agency deducts transport from my pay',
+      tope: 'By law, at these hours they can’t deduct more than {tope} a week for the room.',
+      topeSuperado: 'Careful: at these hours and on the minimum wage, the legal cap for the room is {tope} a week. If they deduct more, challenge it.',
+      semana: '{mias} of your {horas} hours are for you',
+      dias: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
+      bruto: 'Gross pay for the week',
+      retenciones: 'Tax and pension',
+      habitacion: 'Room',
+      gastos: 'Health insurance and transport',
+      gastosSin: 'Health insurance',
+      limpio: 'Lands in your account',
+      reservas: 'On top of that you build up about **{reservas} gross a week** in holiday pay and holiday allowance. It’s yours and it’s paid out later.',
+      enviar: 'Go over these numbers with Iván',
+      mensaje: 'Hi Iván. I ran the numbers on your website: {horas} hours a week, {salario} an hour and {habitacion} for the room. I get about {mes} a month. Does that look realistic for me?',
+      nota: 'Approximate figure, not a promise. Tax withholding depends on your situation, and the pay, accommodation and deductions are set by the agency that hires you. Shift bonuses and overtime are not included.'
+    }
+  },
   facts: {
     id: 'presentacion',
     eyebrow: 'One person, clear facts',
-    arrowSrc: 'assets/logos/rumbo-norte-arrow.webp',
     title: [
       'Before you',
       'pack your bags,',
@@ -332,7 +354,15 @@ window.RumboNorteContenido.inicio = {
         'EU nationality or passport.',
         'At least conversational B1 English.'
       ],
-      text: 'They’re essential and there are no exceptions. If you don’t meet any one of the three, I can’t put you forward for any of my vacancies.'
+      text: 'They’re essential and there are no exceptions. If you don’t meet any one of the three, I can’t put you forward for any of my vacancies.',
+      preguntas: [
+        { id: 'edad', options: ['Yes', 'No'], no: 1 },
+        { id: 'pasaporte', options: ['Yes', 'No'], no: 1 },
+        { id: 'ingles', options: ['Below B1', 'B1', 'B2 or above'], no: 0 }
+      ],
+      si: 'You meet all three. We can talk.',
+      no: 'Without this requirement I can’t put you forward for any of my vacancies. I’d rather tell you now than after the interview.',
+      cta: 'Start my application'
     },
     note: {
       title: 'What helps in any profile',

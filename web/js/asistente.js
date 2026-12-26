@@ -1,12 +1,12 @@
 // La brújula: el asistente de Rumbo Norte. Un orbe naranja con una aguja que busca el norte,
-// encima del botón de WhatsApp. Al pulsarlo se abre una tarjeta con la conversación: cada
+// abajo a la derecha. Al pulsarlo se abre una tarjeta con la conversación: cada
 // respuesta sale de las fichas de asistente-datos.js (lo que ya cuenta la web), con un enlace
 // a donde se lee entera y dos preguntas que suelen venir después. Mientras busca, la aguja da
 // vueltas; cuando encuentra la respuesta, se para apuntando al norte. «¿Cumplo los requisitos?»
 // hace las tres preguntas obligatorias y deja escrito el mensaje para Iván.
 // Sin servidor: todo se resuelve en el navegador. La conversación se guarda mientras dura la
 // visita, así que sigue ahí al cambiar de página. Esc cierra y el foco vuelve al orbe.
-// Los dos orbes se apartan cuando asoma el final del pie, para no tapar los enlaces legales.
+// El orbe se aparta cuando asoma el final del pie, para no tapar los enlaces legales.
 
 const MIN_THINK = 650;
 const STORE = 'rn-brujula-' + ((window.RumboNorteIdioma || {}).code || 'es');
@@ -158,7 +158,6 @@ export async function mount() {
 
   const root = el('aside', { class: 'rn-bru', 'aria-label': X.region }, panel, tip, orb);
   document.body.append(root);
-  const wa = document.querySelector('.rn-wa-orb');
   requestAnimationFrame(() => root.classList.add('is-ready'));
 
   // El aviso «¿Dudas? Pregúntame» sale una vez por visita, al poco de llegar.
@@ -175,9 +174,7 @@ export async function mount() {
   if (end && 'IntersectionObserver' in window) {
     new IntersectionObserver(([e]) => {
       root.classList.toggle('is-away', e.isIntersecting);
-      if (wa) wa.classList.toggle('is-away', e.isIntersecting);
       orb.tabIndex = e.isIntersecting && !open ? -1 : 0;
-      if (wa) wa.tabIndex = e.isIntersecting ? -1 : 0;
     }, { rootMargin: '0px 0px -24px 0px' }).observe(end);
   }
 

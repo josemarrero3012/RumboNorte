@@ -1,0 +1,80 @@
+/* La portada: el vuelo de Madrid a Ámsterdam (js/vuelo.js y js/vuelo-3d.js).
+   Sin movimiento, sin JavaScript o en un móvil tumbado es una pantalla quieta con el viaje contado debajo.
+   Con él, la pantalla se queda fija mientras el scroll hace el recorrido. */
+.rn-vuelo { position: relative; background: #081c36; color: var(--on-navy); }
+.rn-vuelo-stage { position: relative; container-type: inline-size; }
+.rn-vuelo-host, .rn-vuelo-poster { position: absolute; inset: 0; width: 100%; height: 100%; }
+.rn-vuelo-poster { object-fit: cover; }
+.rn-vuelo-host { opacity: 0; transition: opacity .5s ease; }
+.rn-vuelo-host canvas { display: block; }
+.is-ready .rn-vuelo-host { opacity: 1; }
+.rn-vuelo-frame { position: relative; max-width: 1280px; margin: 0 auto; padding: calc(var(--rn-header) + 4svh) var(--space-8) var(--space-12); box-sizing: border-box; min-height: 100svh; }
+.rn-vuelo-title { max-width: 11.2em; margin: 0; font-family: var(--font-display); font-size: min(80px, 6.1cqi, max(10svh, 40px)); line-height: 1.02; font-weight: 800; letter-spacing: -.035em; text-wrap: balance; }
+.rn-vuelo-title span { display: block; }
+.rn-vuelo-sub { max-width: 27em; margin: var(--space-6) 0 0; font-size: 21px; line-height: 31px; color: #dbe5ef; text-wrap: pretty; }
+.rn-vuelo-cta { display: flex; flex-wrap: wrap; gap: var(--space-4); margin-top: var(--space-8); }
+.rn-vuelo-person { display: flex; align-items: center; gap: var(--space-4); margin: var(--space-8) 0 0; font-size: 17px; line-height: 24px; color: #dbe5ef; }
+.rn-vuelo-person img { width: 56px; height: 56px; border-radius: 50%; }
+.rn-vuelo-person strong { display: block; color: var(--on-navy); }
+.rn-vuelo-cuenta { margin-top: var(--space-12); padding: var(--space-6) var(--space-8); border-radius: var(--radius-md); background: rgba(8, 28, 54, .9); }
+.rn-vuelo-cuenta ol { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-8); margin: 0; padding: 0; list-style: none; }
+.rn-vuelo-paso strong { display: block; font-family: var(--font-display); font-size: 22px; line-height: 28px; font-weight: 700; letter-spacing: -.01em; }
+.rn-vuelo-paso span { display: block; margin-top: var(--space-2); font-size: 17px; line-height: 25px; color: #dbe5ef; }
+.rn-vuelo-cifra { display: none; margin: 0; font-family: var(--font-display); font-size: min(172px, 13.4cqi); line-height: .95; font-weight: 800; letter-spacing: -.055em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+@media (prefers-reduced-motion: no-preference) and (min-height: 500px) {
+  .rn-vuela .rn-vuelo { height: 420vh; }
+  .rn-vuela .rn-vuelo-stage { position: sticky; top: 0; height: 100vh; height: 100lvh; overflow: hidden; }
+  .rn-vuela .rn-vuelo-stage::after { content: ""; position: absolute; inset: auto 0 0; height: 18%; background: linear-gradient(to bottom, rgba(255, 255, 255, 0), #fff); opacity: 0; transition: opacity .5s ease; pointer-events: none; }
+  .rn-vuela .rn-vuelo.is-day .rn-vuelo-stage::after { opacity: 1; }
+  .rn-vuela .rn-vuelo-frame { height: 100svh; }
+  .rn-vuela .rn-vuelo-intro { will-change: transform, opacity; }
+  .rn-vuela .rn-vuelo-cuenta { position: absolute; left: var(--space-8); right: var(--space-8); top: calc(var(--rn-header) + 9svh); margin: 0; padding: 0; background: none; opacity: 0; visibility: hidden; transition: color .5s ease; }
+  .rn-vuela .rn-vuelo-cifra { display: block; }
+  .rn-vuela .rn-vuelo-cuenta ol { display: block; position: relative; margin-top: var(--space-6); }
+  .rn-vuela .rn-vuelo-paso { position: absolute; left: 0; top: 0; max-width: 24em; opacity: 0; visibility: hidden; }
+  .rn-vuela .rn-vuelo-paso strong { font-size: 30px; line-height: 37px; }
+  .rn-vuela .rn-vuelo-paso span { font-size: 20px; line-height: 30px; transition: color .5s ease; }
+  .rn-vuela .rn-vuelo.is-day .rn-vuelo-cuenta { color: var(--navy); }
+  .rn-vuela .rn-vuelo.is-day .rn-vuelo-paso span { color: #2b4460; }
+}
+
+@media (max-width: 760px) {
+  html.rn-js { --rn-header: 68px; }
+  .rn-vuelo-frame { padding: calc(var(--rn-header) + 2.5svh) var(--space-4) var(--space-8); }
+  .rn-vuelo-title { font-size: min(11cqi, 6.4svh); }
+  .rn-vuelo-sub { margin-top: var(--space-4); font-size: 17px; line-height: 25px; }
+  .rn-vuelo-cta { margin-top: var(--space-6); gap: 12px; }
+  .rn-vuelo-cta .rn-btn { flex: 1 1 100%; min-height: 52px; }
+  .rn-vuelo-person { margin-top: var(--space-4); font-size: 16px; line-height: 22px; gap: 12px; }
+  .rn-vuelo-person img { width: 44px; height: 44px; }
+  .rn-vuelo-cuenta { padding: var(--space-6) var(--space-4); }
+  .rn-vuelo-cuenta ol { grid-template-columns: 1fr; gap: var(--space-6); }
+  .rn-vuela .rn-vuelo { height: 360vh; }
+  .rn-vuelo-cifra { font-size: min(27cqi, 17svh); }
+}
+@media (max-width: 760px) and (prefers-reduced-motion: no-preference) and (min-height: 500px) {
+  .rn-vuela .rn-vuelo-cuenta { left: var(--space-4); right: var(--space-4); top: calc(var(--rn-header) + 4svh); }
+  .rn-vuela .rn-vuelo-cuenta ol { margin-top: var(--space-4); }
+  .rn-vuela .rn-vuelo-paso strong { font-size: 23px; line-height: 29px; }
+  .rn-vuela .rn-vuelo-paso span { font-size: 17px; line-height: 25px; }
+}
+
+@media (max-height: 680px) and (min-width: 761px) { .rn-vuelo-person { display: none; } }
+
+/* Garantías y agencias */
+.rn-garantias .rn-section-inner { padding-block: var(--space-12) var(--space-16); }
+.rn-garantias-list { display: flex; flex-wrap: wrap; gap: var(--space-2) 36px; margin: 0; padding: 0; list-style: none; font-size: 16px; line-height: 24px; font-weight: 600; }
+.rn-garantias-list li { position: relative; padding-left: 24px; }
+.rn-garantias-list li::before { content: ""; position: absolute; left: 2px; top: 6px; width: 12px; height: 6px; border-left: 2px solid var(--orange-deep); border-bottom: 2px solid var(--orange-deep); transform: rotate(-45deg); }
+.rn-garantias-logos { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-6) var(--space-8); margin: var(--space-12) 0 0; padding: 0; list-style: none; }
+.rn-garantias-logos img { display: block; }
+@container (max-width: 760px) {
+  .rn-garantias .rn-section-inner { padding-block: var(--space-8) var(--space-16); }
+  .rn-garantias-list { flex-direction: column; }
+  .rn-garantias-logos { display: grid; grid-template-columns: repeat(3, 1fr); margin-top: var(--space-8); }
+  .rn-garantias-logos img { max-width: 100%; height: auto; max-height: 36px; margin: auto; }
+}
+
+/* Al pasar de una página a otra, los navegadores que saben hacerlo funden una en la siguiente. */
+@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }

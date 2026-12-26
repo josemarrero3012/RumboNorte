@@ -2,14 +2,16 @@
 window.RumboNorteContenido = window.RumboNorteContenido || {};
 window.RumboNorteContenido.inicio = {
   hero: {
-    // Países Bajos fijo en el titular: es donde está la gran mayoría de las vacantes.
-    countries: ['Países Bajos'],
-    also: 'También vacantes en Bélgica y Alemania.',
-    subtitle: 'Antes de hacer la maleta te explico, con cifras orientativas, cuánto se suele cobrar, cuánto cuesta la habitación y cuánto te puede quedar limpio. Si pasas la entrevista, te asigno vacantes de agencias certificadas.',
-    note: 'En español, de tú a tú y sin coste para ti.',
+    title: ['Tu trabajo en Países Bajos,', 'con las cuentas claras.'],
+    subtitle: 'Antes de que hagas la maleta te explico cuánto se cobra, cuánto cuesta la habitación y cuánto te puede quedar limpio.',
     primaryCta: { label: 'Enviar mi candidatura', href: '#candidatura' },
-    secondaryCta: { label: 'Así funciona', href: '#proceso' },
-    ring: 'De España al norte de Europa',
+    secondaryCta: { label: 'Calcular cuánto me queda', href: '#cuentas' },
+    // El viaje de la portada. Las cifras las calcula la web: {bruto}, {resta}, {limpio} y {mes}.
+    viaje: [
+      { title: 'Sales con {bruto} brutos', text: 'Es una semana de 40 horas con el salario mínimo neerlandés de 2027.' },
+      { title: 'Por el camino se quedan {resta}', text: 'Impuestos, habitación, seguro médico y transporte. Lo que casi ningún anuncio cuenta.' },
+      { title: 'Aterrizas con {limpio} limpios', text: 'Unos {mes} al mes, con la habitación ya pagada. Es una cifra orientativa: haz la cuenta con tus datos.' }
+    ],
     promises: [
       'Gratis para el candidato, siempre',
       'Agencias de trabajo temporal certificadas',
@@ -18,18 +20,10 @@ window.RumboNorteContenido.inicio = {
     ],
     person: { name: 'Soy Iván', role: 'Tu reclutador en Rumbo Norte' },
     photoSrc: 'assets/fotos/ivan-retrato.webp',
-    // Mapa del hero: lo dibuja herramientas/mapa_europa.py, que también da estas posiciones.
-    map: {
-      src: 'assets/mapa/europa.svg',
-      width: 1000,
-      height: 1073,
-      origin: [177, 843],
-      places: [
-        { name: 'Países Bajos', id: 'nl', pin: [458, 443] },
-        { name: 'Alemania', id: 'de', pin: [561, 490] },
-        { name: 'Bélgica', id: 'be', pin: [432, 502] }
-      ]
-    },
+    // Imagen fija del vuelo mientras carga la escena; la saca herramientas/portada.mjs.
+    posterSrc: 'assets/mapa/vuelo.webp',
+    posterTallSrc: 'assets/mapa/vuelo-movil.webp',
+    logosLabel: 'Empresas',
     logos: [
       { name: 'OTTO Workforce', src: 'assets/empresas/otto-workforce.webp', width: 120, height: 44 },
       { name: 'Covebo', src: 'assets/empresas/covebo.webp', width: 168, height: 30 },
@@ -39,10 +33,36 @@ window.RumboNorteContenido.inicio = {
       { name: 'Tempo-Team', src: 'assets/empresas/tempo-team.webp', width: 170, height: 30 }
     ]
   },
+  cuentas: {
+    id: 'cuentas',
+    title: ['Cuánto te queda', 'de una semana de trabajo.'],
+    text: 'Mueve los valores y mira quién se queda cada hora. Es una estimación para Países Bajos, a partir del ejemplo de [la guía](guia.html#nomina).',
+    labels: {
+      resultado: 'limpios al mes, con la habitación pagada',
+      horas: 'Horas a la semana',
+      horasValor: '{horas} h',
+      salario: 'Sueldo bruto por hora',
+      habitacionSemana: 'Habitación, a la semana',
+      transporte: 'La agencia me descuenta el transporte',
+      tope: 'Por ley, con estas horas no te pueden descontar más de {tope} a la semana por la habitación.',
+      topeSuperado: 'Ojo: con estas horas y el salario mínimo, el tope legal por la habitación es de {tope} a la semana. Si te descuentan más, reclama.',
+      semana: '{mias} de tus {horas} horas son para ti',
+      dias: ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'],
+      bruto: 'Sueldo bruto de la semana',
+      retenciones: 'Impuestos y pensión',
+      habitacion: 'Habitación',
+      gastos: 'Seguro médico y transporte',
+      gastosSin: 'Seguro médico',
+      limpio: 'Entra en tu cuenta',
+      reservas: 'Aparte vas guardando unos **{reservas} brutos a la semana** en vacaciones y paga extra. Son tuyos y se cobran más adelante.',
+      enviar: 'Comentar estas cuentas con Iván',
+      mensaje: 'Hola Iván. He hecho la cuenta en tu web: {horas} horas a la semana, {salario} la hora y {habitacion} de habitación. Me salen unos {mes} al mes. ¿Lo ves realista para mí?',
+      nota: 'Cifra orientativa, no es una promesa. La retención depende de tu situación, y el sueldo, el alojamiento y los descuentos los fija la agencia que te contrate. No incluye recargos por turnos ni horas extra.'
+    }
+  },
   facts: {
     id: 'presentacion',
     eyebrow: 'Una persona, las cosas claras',
-    arrowSrc: 'assets/logos/rumbo-norte-arrow.webp',
     title: [
       'Antes de hacer',
       'la maleta,',
@@ -334,7 +354,15 @@ window.RumboNorteContenido.inicio = {
         'Nacionalidad o pasaporte de la Unión Europea.',
         'Inglés nivel B1 conversacional como mínimo.'
       ],
-      text: 'Son indispensables y no tienen excepciones. Si no cumples alguno de los tres, no puedo presentarte a ninguna de mis vacantes.'
+      text: 'Son indispensables y no tienen excepciones. Si no cumples alguno de los tres, no puedo presentarte a ninguna de mis vacantes.',
+      preguntas: [
+        { id: 'edad', options: ['Sí', 'No'], no: 1 },
+        { id: 'pasaporte', options: ['Sí', 'No'], no: 1 },
+        { id: 'ingles', options: ['Menos de B1', 'B1', 'B2 o más'], no: 0 }
+      ],
+      si: 'Cumples los tres. Podemos hablar.',
+      no: 'Sin este requisito no puedo presentarte a ninguna de mis vacantes. Prefiero decírtelo ahora que después de la entrevista.',
+      cta: 'Empezar mi candidatura'
     },
     note: {
       title: 'Lo que suma en cualquier perfil',
